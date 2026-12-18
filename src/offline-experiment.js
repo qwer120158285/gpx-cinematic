@@ -1,3 +1,4 @@
+import { flipRgbaRows } from './rgba-rows.js';
 import { estimate } from './offline-report.js';
 export async function runOffline(gl, draw, device) {
   if (!globalThis.VideoEncoder || !globalThis.VideoFrame) throw new Error('WebCodecs unavailable');
@@ -11,7 +12,7 @@ export async function runOffline(gl, draw, device) {
     let t = performance.now(); draw(i); gl.finish(); render += performance.now() - t;
     t = performance.now(); gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     readback += performance.now() - t;
-    samples.push(new Uint8Array(pixels));
+    samples.push(flipRgbaRows(pixels, width, height));
   }
   const chunks = []; let failure;
   const encoder = new VideoEncoder({output: chunk => {
@@ -50,7 +51,7 @@ export async function runOffline(gl, draw, device) {
   } catch (e) { diskNote = String(e); }
   const stages = {render, readback, encoding, disk};
   return {video, report:{timestamp:new Date().toISOString(), width,height,fps,frames,device,
-    stagesMs:stages, diskNote, codec:'VP8/IVF', orientation:'WebGL bottom-up; image is vertically flipped',
+    stagesMs:stages, diskNote, codec:'VP8/IVF', orientation:'WebGL rows converted to top-down',
     estimate:estimate(stages,frames,300),
     limitations:'Serial stage totals exclude setup, pixel array copying, IVF packaging and download; encoder timing includes frame construction and flush. 300 frames assumes unchanged scene complexity and throughput.'}};
 }

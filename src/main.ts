@@ -440,9 +440,24 @@ $("fixed-import").addEventListener("change", async event => {
 
 
 import { runOffline } from './offline-experiment.js';
+let offlineVideo: Blob | null = null;
+let offlineReport: unknown = null;
+const offlineVideoButton = $('offline-video') as HTMLButtonElement;
+const offlineReportButton = $('offline-report') as HTMLButtonElement;
+offlineVideoButton.addEventListener('click', () => {
+  if (!offlineVideo) return;
+  const url = URL.createObjectURL(offlineVideo), link = document.createElement('a');
+  link.href = url; link.download = 'offline-experiment.ivf'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+});
+offlineReportButton.addEventListener('click', () => {
+  if (offlineReport) saveJson(offlineReport, 'offline-experiment.json');
+});
 $('offline-run').addEventListener('click', async () => {
   const button = $('offline-run') as HTMLButtonElement;
   button.disabled = true; runButton.disabled = true;
+  offlineVideoButton.disabled = true; offlineReportButton.disabled = true;
+  offlineVideo = null; offlineReport = null;
   const result = $('offline-result');
   try {
     result.textContent = 'Running short experiment…';
@@ -454,10 +469,8 @@ $('offline-run').addEventListener('click', async () => {
     draw(0); gl.finish();
     const {video, report} = await runOffline(gl, draw, {renderer:rendererName(gl), userAgent:navigator.userAgent, platform:navigator.platform});
     result.textContent = JSON.stringify(report, null, 2);
-    saveJson(report, 'offline-experiment.json');
-    const url = URL.createObjectURL(video), link = document.createElement('a');
-    link.href = url; link.download = 'offline-experiment.ivf'; link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    offlineVideo = video; offlineReport = report;
+    offlineVideoButton.disabled = false; offlineReportButton.disabled = false;
   } catch (e) { result.textContent = String(e); }
   finally { button.disabled = false; runButton.disabled = false; showPreview(); }
 });

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { makeReconstructedTower } from './reconstructed-tower';
 import { streetFeatures, buildingHeight, streetReport } from './street-report.js';
-import { projectCoordinate, detailAtDistance, comparisonReport } from './scene-policy.js';
+import { projectCoordinate, detailAtDistance, detailThresholdsM, comparisonReport } from './scene-policy.js';
 
 const presets = {
   ground: { position: [150, 3, 240], target: [0, 100, 0], label: 'Ground' },
@@ -93,7 +93,7 @@ function draw() {
   const {counts, towerDetail} = updateSceneDetail(camera.position);
   report = {
     ...comparisonReport(view.value, counts, towerDetail, {streets: streetReport(), tower: 'See tower evidence and photo review above'}, null), camera: preset, units: 'metres', origin: [113.3245, 23.1065],
-    detail: {tower: towerDetail, buildings: counts, thresholdsM: [100, 700],
+    detail: {tower: towerDetail, buildings: counts, thresholdsM: detailThresholdsM,
       strategy: 'Near buildings show edges; mid and far buildings retain footprints and estimated heights. Far tower uses a simplified silhouette.'},
     evidence: {streets: streetReport(), tower: 'See tower evidence and photo review above'},
     limitations: ['Tower origin is approximate. OSM ways may extend beyond sample bounds.',
