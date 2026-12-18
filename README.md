@@ -29,10 +29,11 @@ npm run dev
 
 Open the local URL printed by Vite, choose a benchmark profile, and click **Run benchmark**. Keep the tab in the foreground and avoid other GPU-heavy work during a run.
 
-## Documentation
+## Specification and research
 
-- [M0 Guangzhou Tower benchmark specification (Issue #2)](https://github.com/qwer120158285/gpx-cinematic/issues/2)
-- [Renderer and offline video pipeline research (Issue #1)](https://github.com/qwer120158285/gpx-cinematic/issues/1)
+- [M0 Spec: Guangzhou Tower benchmark, renderer research & offline video pipeline (Issue #2)](https://github.com/qwer120158285/gpx-cinematic/issues/2)
+
+This issue is the single source of truth for the current milestone: benchmark specification, architecture research questions, acceptance criteria, and decision gates.
 
 ## Project principles
 
