@@ -3,5 +3,6 @@ dist/
 .vite/
 .DS_Store
 *.log
+*.tsbuildinfo
 gpx-cinematic-benchmark-*.json
 guangzhou-tower-*-preview.png

@@ -17,6 +17,25 @@
         <a href="https://github.com/qwer120158285/gpx-cinematic" target="_blank" rel="noreferrer">Project repository ↗</a>
       </header>
       <main>
+        <section class="controls">
+          <div class="control-main">
+            <label for="view">Tower preview</label>
+            <select id="view"></select>
+            <a id="photo" target="_blank" rel="noreferrer">Open reference photograph ↗</a>
+          </div>
+          <img id="reference-image" alt="Reference photograph of Canton Tower" style="max-height:420px;max-width:100%;object-fit:contain" />
+          <p class="hint">Reference photographs are independent viewpoints. Ground north uses Brücke-Osteuropa (CC0), opposite uses Chinatravelsavvy (CC BY-SA 3.0), aerial uses Tim Wu (CC BY-SA 4.0). Follow the links for originals and licensing.</p>
+          <label for="review-status">Manual review</label>
+          <select id="review-status">
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="changes-requested">Changes requested</option>
+          </select>
+          <label for="review-notes">Contour, proportions and structure findings</label>
+          <textarea id="review-notes" rows="3" placeholder="Record differences against the reference"></textarea>
+          <button id="save-review">Save review JSON</button>
+          <pre id="review-result"></pre>
+        </section>
         <section class="stage">
           <div class="stage-label"><span class="live-dot"></span> LIVE VIEWPORT <span id="resolution">1920 × 1080</span></div>
           <div id="viewport"><div class="placeholder">The scene will appear here when the page loads.</div></div>
@@ -56,7 +75,7 @@
             <div><span>Draw calls (last frame)</span><strong id="calls">—</strong></div>
             <div><span>Triangles (last frame)</span><strong id="triangles">—</strong></div>
             <div><span>Frame range</span><strong id="range">—</strong></div>
-            <div><span>Model note</span><strong>Procedural visual approximation</strong></div>
+            <div><span>Model note</span><strong>Dimension-based reconstruction · estimated details</strong></div>
           </div>
           <p id="result-note" class="result-note">No benchmark has been run yet. Results are measured in this browser on this machine.</p>
         </section>
@@ -93,3 +112,5 @@
     <script type="module" src="/src/main.ts"></script>
   <script type="module" src="/src/course.ts"></script></body>
 </html>
+
+
