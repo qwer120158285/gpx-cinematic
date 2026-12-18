@@ -40,3 +40,29 @@ This issue is the single source of truth for the current milestone: benchmark sp
 - Measure the target machine; do not infer performance from theoretical GPU specifications.
 - Keep scene parameters and benchmark profiles explicit and reproducible.
 - Separate project code licensing from third-party geographic/model/data licensing.
+
+## Guangzhou Tower reconstruction
+
+The default scene uses a 600 m total height, 454 m main structure, 146 m mast, 24 outer columns and a waist at 280 m. The preview selector offers two ground views, an aerial view and the original M0 model. Reference photos are loaded from Wikimedia Commons and require network access. Their viewpoints are independent of the camera presets.
+
+The preview review form exports observations and source information as JSON. Reviews remain pending until a person records findings. Benchmark JSON includes the evidence and reviews recorded in the current session.
+
+### Dimensions and limitations
+
+| Dimension | Value | Source |
+| --- | --- | --- |
+| Total, main, mast | 600, 454, 146 m | [Guangzhou University](https://english.gzhu.edu.cn/info/1029/1721.htm) |
+| Base axes | 50 × 80 m | [Structural monitoring study](https://journals.sagepub.com/doi/10.1177/1475921718794953) |
+| Waist axes | 20.65 × 27.5 m | [Structural monitoring study](https://journals.sagepub.com/doi/10.1177/1475921718794953) |
+| Waist height, crown axes | 280 m, 41 × 55 m | [PolyU study](https://ira.lib.polyu.edu.hk/bitstream/10397/91321/1/1-s2.0-S0888327021005276-main.pdf) |
+| Outer columns, core axes | 24, 14 × 17 m | [PolyU study](https://ira.lib.polyu.edu.hk/bitstream/10397/91321/1/1-s2.0-S0888327021005276-main.pdf) |
+
+Published dimensions are factual references from copyrighted publications. No figures are reproduced. Axis conventions and rounding differ between publications. Intermediate profiles, rotation, member thickness, braces, deck locations, mast taper and materials are visual estimates. The model uses segmented columns and simplified decks and core. It is not a structural or survey model. Manual comparison should check the waist silhouette, relative crown width and lattice density.
+
+### Reference photographs
+
+- [Brücke-Osteuropa, Canton Tower.JPG](https://commons.wikimedia.org/wiki/File:Canton_Tower.JPG), CC0.
+- [ChinaTravelSavvy, Canton Tower.jpg](https://commons.wikimedia.org/wiki/File:Canton_Tower.jpg), CC BY-SA 3.0.
+- [Tim Wu, aerial photograph](https://commons.wikimedia.org/wiki/File:Canton_Tower_20220626_%28cropped_2%29.jpg), CC BY-SA 4.0.
+
+Images are displayed from their source without modification. Licenses and attribution are available on each file page.
