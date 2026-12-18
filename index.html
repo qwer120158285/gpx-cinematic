@@ -60,9 +60,36 @@
           </div>
           <p id="result-note" class="result-note">No benchmark has been run yet. Results are measured in this browser on this machine.</p>
         </section>
+
+<section class="results" id="course">
+  <p class="eyebrow">COURSE EXPERIMENT</p>
+  <h2>GPX course preview</h2>
+  <p class="hint">Track points are connected by straight lines for inspection only. These lines do not establish the road alignment.</p>
+  <div class="control-main">
+    <label for="gpx-file">Import GPX</label><input id="gpx-file" type="file" accept=".gpx,application/gpx+xml" />
+    <button id="reset-course" class="secondary">Restore sample</button>
+  </div>
+  <p id="course-status" class="hint" role="status"></p>
+  <div class="metrics" id="course-metrics"></div>
+  <h3>Track · geographic overview</h3>
+  <svg id="course-map" viewBox="0 0 800 360" role="img" aria-label="Track overview with sparse connections highlighted"></svg>
+  <h3>Point spacing and elevation</h3>
+  <svg id="course-chart" viewBox="0 0 800 260" role="img" aria-label="Spacing and elevation along the track"></svg>
+  <p class="hint">Teal · track / elevation · Amber · spacing above 500 m. Charts use cumulative straight-line distance.</p>
+  <h3>Representative experiment range</h3>
+  <div class="control-main">
+    <label for="range-preset">Selection basis</label>
+    <select id="range-preset"><option value="gap">Largest sparse connection</option><option value="start">Opening 5 km</option><option value="custom">Custom point range</option></select>
+    <label for="range-start">Start point (1-based)</label><input id="range-start" type="number" min="1" />
+    <label for="range-end">End point</label><input id="range-end" type="number" min="2" />
+    <button id="course-download" class="secondary">Download course report</button>
+  </div>
+  <p id="range-summary" class="hint" role="status"></p>
+  <p id="course-source" class="hint"></p>
+</section>
       </main>
       <footer>Do not compare results across different browsers, power modes, or background-load conditions without recording those differences.</footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
-  </body>
+  <script type="module" src="/src/course.ts"></script></body>
 </html>
