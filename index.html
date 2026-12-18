@@ -106,11 +106,28 @@
   <p id="range-summary" class="hint" role="status"></p>
   <p id="course-source" class="hint"></p>
 </section>
-      </main>
+      <section class="results" id="streets">
+  <p class="eyebrow">OSM RECONSTRUCTION</p>
+  <h2>Canton Tower south · street preview</h2>
+  <p class="hint">Representative geographic sample near Canton Tower. This extent has not been matched to the race course. Features may extend beyond the requested bounds.</p>
+  <label for="street-view">Camera</label>
+  <select id="street-view"><option value="plan">Plan</option><option value="oblique">Oblique</option></select>
+  <svg id="street-map" viewBox="0 0 800 480" role="img" aria-label="Mapped roads and building footprints"></svg>
+  <p class="hint">Amber · roads with estimated width. Blue · estimated building height. Green · tagged height. Heights use levels × 3 m or 9 m when missing.</p>
+  <p id="street-summary" class="hint"></p>
+  <p class="hint">Coverage counts included building ways with numeric height tags divided by all included building ways. Road completeness is unknown without independent ground truth. <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></p>
+  <label for="street-notes">Manual corrections and findings</label>
+  <textarea id="street-notes" rows="3" placeholder="Record alignment, footprint and height corrections"></textarea>
+  <label for="street-effort">Review effort (minutes, if measured)</label>
+  <input id="street-effort" type="number" min="0" />
+  <button id="street-download" class="secondary">Download street report</button>
+</section>
+</main>
       <footer>Do not compare results across different browsers, power modes, or background-load conditions without recording those differences.</footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
-  <script type="module" src="/src/course.ts"></script></body>
+  <script type="module" src="/src/course.ts"></script><script type="module" src="/src/streets.ts"></script></body>
 </html>
+
 
 
