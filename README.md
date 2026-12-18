@@ -112,3 +112,22 @@ The live API changes over time. Use the committed XML for the original experimen
 © OpenStreetMap contributors. Data is available under the [ODbL](https://www.openstreetmap.org/copyright). The XML and derived JSON retain source data. Review ODbL obligations before redistributing a derived database.
 
 Manual work remains unmeasured. Check road alignment, access, widths and building footprints and heights against independent references. The preview allows reviewers to record corrections and elapsed minutes in the downloaded JSON.
+
+### Ground and aerial scene comparison
+
+The scene comparison uses a shared local metre coordinate system centred on the
+approximate tower location (113.3245° E, 23.1065° N). Select Ground or Aerial
+in the Scene comparison section. Ground crops the tower to show the street-level
+context. Aerial shows the broader arrangement. The OSM sample is not matched to
+the race route.
+
+Distance is measured from the camera to each building centre. Within 100 m,
+building edges are shown. From 100 to 700 m, footprint volumes remain visible.
+Beyond 700 m, volumes retain their footprint and the tower uses a simplified
+silhouette. The detailed tower uses the existing reconstructed lattice.
+
+Record acceptance, notes and review minutes for each camera and download the
+comparison JSON. Reviews begin pending and effort is unknown until entered.
+Verify tower position, building heights, road widths, bridge elevations and
+ground elevation against independent sources. Bridges are currently drawn at
+ground level. OSM data is © OpenStreetMap contributors, ODbL 1.0.

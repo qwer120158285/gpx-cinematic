@@ -127,12 +127,27 @@
   <input id="street-effort" type="number" min="0" />
   <button id="street-download" class="secondary">Download street report</button>
 </section>
+<section class="results" id="comparison">
+  <div class="section-heading"><span class="eyebrow">Scene comparison</span><h2>Guangzhou Tower and surrounding streets</h2></div>
+  <p class="hint">Both cameras share one metre-scale scene. Ground framing intentionally crops the tower. Aerial framing shows the wider sample.</p>
+  <label for="comparison-view">Camera</label>
+  <select id="comparison-view"><option value="ground">Ground</option><option value="aerial">Aerial</option></select>
+  <div id="comparison-viewport" style="margin-top:14px; width:100%; min-height:180px"></div>
+  <p id="comparison-status" class="hint"></p>
+  <p class="hint">Near buildings show edges. Mid and far buildings use footprint volumes. The tower switches to a simplified silhouette at distance. Ground, road widths and bridge heights require verification. © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+  <label for="comparison-acceptance">Camera acceptance</label><select id="comparison-acceptance"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="changes requested">Changes requested</option></select><label for="comparison-minutes">Review effort in minutes</label><input id="comparison-minutes" type="number" min="0" />
+<label for="comparison-notes">Camera acceptance, manual corrections and gaps</label>
+  <textarea id="comparison-notes" rows="4" placeholder="Record ground and aerial findings, sources and correction effort"></textarea>
+  <button id="comparison-download" class="secondary">Download comparison report</button>
+</section>
 </main>
       <footer>Do not compare results across different browsers, power modes, or background-load conditions without recording those differences.</footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
-  <script type="module" src="/src/course.ts"></script><script type="module" src="/src/streets.ts"></script></body>
+  <script type="module" src="/src/course.ts"></script><script type="module" src="/src/streets.ts"></script><script type="module" src="/src/comparison.ts"></script></body>
 </html>
+
+
 
 
 
