@@ -1,3 +1,4 @@
+import { saveJson } from './downloads';
 import sample from '../data/guangzhou-reti-sports.gpx?raw';
 import { analyzeGpx } from './gpx';
 import { streetFeatures, streetBounds, streetReport, buildingHeight } from './street-report.js';
@@ -55,8 +56,7 @@ const report = streetReport();
 document.getElementById('street-summary')!.textContent = `${report.roads} road ways · ${report.buildings} building ways · ${report.heightFromTags} tagged heights · ${report.levelsFromTags} level-based estimates · ${report.defaultHeight} fixed estimates. Height coverage ${(100 * report.heightFromTags / report.buildings).toFixed(1)}%.`;
 document.getElementById('street-download')!.addEventListener('click', () => {
   const data = { ...report, bounds: streetBounds, courseOverlay: { source: 'guangzhou-reti-sports.gpx', pointNumbers: coursePoints.map(p => p.index + 1), basis: 'Points inside sample bounds; straight links, road matching unverified' }, manualReview: { notes: notes.value, minutes: effort.value === '' ? null : Number(effort.value) } };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}));
-  const link = document.createElement('a'); link.href = url; link.download = 'canton-street-report.json'; link.click(); URL.revokeObjectURL(url);
+  saveJson(data, 'canton-street-report.json');
 });
 draw();
 

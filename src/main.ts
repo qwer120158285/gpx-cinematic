@@ -1,4 +1,5 @@
-import { reconstructedScene, updateSceneDetail } from './comparison';
+import { saveJson } from './downloads';
+import { reconstructedScene, updateSceneDetail } from './reconstructed-scene';
 import * as THREE from "three";
 import "./style.css";
 import { makeReconstructedTower } from "./reconstructed-tower";
@@ -195,12 +196,6 @@ function rendererName(gl: WebGLRenderingContext | WebGL2RenderingContext): strin
 function memoryMb(): number | null {
   const perf = performance as Performance & { memory?: { usedJSHeapSize: number } };
   return perf.memory ? perf.memory.usedJSHeapSize / 1024 / 1024 : null;
-}
-function saveJson(data: unknown, filename: string): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
-  URL.revokeObjectURL(url);
 }
 
 async function runBenchmark(): Promise<void> {

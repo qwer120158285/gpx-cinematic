@@ -16,7 +16,7 @@ This milestone measures the browser/WebGL rendering path. It does not yet measur
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 24+
 - npm
 - A modern browser with WebGL support
 
@@ -67,7 +67,7 @@ indices, selection basis and limitations. Point numbers in the UI start at
 one; report indices start at zero. The largest-gap preset includes up to two
 neighboring points on either side for context.
 
-Run report behavior tests with `node --test tests/gpx.test.mjs` (Node 24).
+Run report behavior tests with `npm test` (Node 24).
 Run the browser preview with `npm run dev` and build with `npm run build`.
 
 ## Guangzhou Tower reconstruction
