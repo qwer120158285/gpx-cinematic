@@ -65,4 +65,3 @@ byId('comparison-download').addEventListener('click', () => {
   saveJson(report, 'canton-scene-comparison.json');
 });
 draw();
-

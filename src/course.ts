@@ -109,4 +109,3 @@ download.addEventListener('click', () => {
   saveJson(data, 'gpx-course-report.json');
 });
 render();
-

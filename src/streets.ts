@@ -59,4 +59,3 @@ document.getElementById('street-download')!.addEventListener('click', () => {
   saveJson(data, 'canton-street-report.json');
 });
 draw();
-
