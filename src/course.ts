@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import sample from '../data/guangzhou-reti-sports.gpx?raw';
 import { analyzeGpx, selectRange } from './gpx';
+import { renderElevation, sampleElevationReport } from './elevation-view';
 import type { GpxReport } from './gpx';
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -15,6 +16,7 @@ const km = (m: number) => (m / 1000).toFixed(2) + ' km';
 const meters = (m: number) => Math.round(m) + ' m';
 
 function render(): void {
+  renderElevation(report);
   const p = report.points;
   const metrics = el('course-metrics');
   metrics.replaceChildren();
@@ -101,10 +103,11 @@ el('reset-course').addEventListener('click', () => {
 });
 download.addEventListener('click', () => {
   if (!selection) return;
-  const data = { sourceFile: filename, ...report, selectionPreset: preset.value, selection,
+  const data = { sourceFile: filename, ...report, elevation: sampleElevationReport(report), selectionPreset: preset.value, selection,
     limitations: ['Straight connections do not establish road alignment.', 'Spacing above 500 m is flagged for inspection.', 'Elevation is uncorrected and cannot establish official ascent.'] };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   const link = document.createElement('a'); link.href = url; link.download = 'gpx-course-report.json'; link.click();
   URL.revokeObjectURL(url);
 });
 render();
+
