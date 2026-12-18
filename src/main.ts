@@ -1,8 +1,7 @@
 import * as THREE from "three";
 import "./style.css";
+import { benchmarkJsonFilename, type BenchmarkReport, type Profile, type ProfileId } from "./report";
 
-type ProfileId = "A" | "B" | "C" | "D";
-type Profile = { id: ProfileId; width: number; height: number; highQuality: boolean; shadows: boolean; cinematic: boolean; };
 const PROFILES: Record<ProfileId, Profile> = {
   A: { id: "A", width: 1280, height: 720, highQuality: false, shadows: false, cinematic: false },
   B: { id: "B", width: 1920, height: 1080, highQuality: false, shadows: false, cinematic: false },
@@ -19,7 +18,7 @@ const viewport = $("viewport");
 const profileSelect = $("profile") as HTMLSelectElement;
 const runButton = $("run") as HTMLButtonElement;
 const downloadButton = $("download") as HTMLButtonElement;
-let lastReport: Record<string, unknown> | null = null;
+let lastReport: BenchmarkReport | null = null;
 let activeRenderer: THREE.WebGLRenderer | null = null;
 
 function radiusAt(t: number): number {
@@ -309,7 +308,7 @@ async function runBenchmark(): Promise<void> {
 
 runButton.addEventListener("click", () => void runBenchmark());
 downloadButton.addEventListener("click", () => {
-  if (lastReport) saveJson(lastReport, `gpx-cinematic-benchmark-${profileSelect.value}.json`);
+  if (lastReport) saveJson(lastReport, benchmarkJsonFilename(lastReport));
 });
 profileSelect.addEventListener("change", () => {
   const profile = PROFILES[profileSelect.value as ProfileId];
