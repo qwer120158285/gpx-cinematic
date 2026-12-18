@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import "./style.css";
+import { makeReconstructedTower } from "./reconstructed-tower";
+import { towerEvidence } from "./tower-evidence.js";
+import { previewViews } from "./tower-views.js";
 
 type ProfileId = "A" | "B" | "C" | "D";
 type Profile = { id: ProfileId; width: number; height: number; highQuality: boolean; shadows: boolean; cinematic: boolean; };
@@ -34,7 +37,7 @@ function radiusAt(t: number): number {
   return 66;
 }
 
-function makeTower(highQuality: boolean): THREE.Group {
+function makeM0Tower(highQuality: boolean): THREE.Group {
   const tower = new THREE.Group();
   const height = 450;
   const divisions = highQuality ? 64 : 32;
@@ -120,7 +123,7 @@ function makeTower(highQuality: boolean): THREE.Group {
   return tower;
 }
 
-function makeScene(profile: Profile): { scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer } {
+function makeScene(profile: Profile, m0 = false): { scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer } {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x101c2a);
   scene.fog = new THREE.Fog(0x101c2a, 850, 2400);
@@ -150,7 +153,7 @@ function makeScene(profile: Profile): { scene: THREE.Scene; camera: THREE.Perspe
   rim.position.set(-500, 350, -350);
   scene.add(rim);
 
-  const tower = makeTower(profile.highQuality);
+  const tower = m0 ? makeM0Tower(profile.highQuality) : makeReconstructedTower(profile.highQuality);
   scene.add(tower);
 
   const ground = new THREE.Mesh(
@@ -247,7 +250,9 @@ async function runBenchmark(): Promise<void> {
     const info = renderer.info;
     const report = {
       project: "gpx-cinematic",
-      benchmark: "guangzhou-tower-procedural-v1",
+      benchmark: "guangzhou-tower-reconstruction-v1",
+      towerEvidence,
+      reviews,
       timestamp: new Date().toISOString(),
       profile,
       durationSeconds: DURATION_SECONDS,
@@ -316,10 +321,45 @@ profileSelect.addEventListener("change", () => {
   $("resolution").textContent = `${profile.width} × ${profile.height}`;
 });
 
-// Draw an initial scene so the page is useful before the first measured run.
-{
-  const initial = makeScene(PROFILES.B);
-  activeRenderer = initial.renderer;
-  placeCamera(initial.camera, 0, false);
-  initial.renderer.render(initial.scene, initial.camera);
+// Preview and review use the same scene entry as the benchmark.
+let previewScene: ReturnType<typeof makeScene> | null = null;
+const viewSelect = $("view") as HTMLSelectElement;
+const reviewStatus = $("review-status") as HTMLSelectElement;
+const reviewNotes = $("review-notes") as HTMLTextAreaElement;
+const photoLink = $("photo") as HTMLAnchorElement;
+for (const view of previewViews) {
+  const option = document.createElement("option");
+  option.value = view.id;
+  option.textContent = view.label;
+  viewSelect.append(option);
 }
+function showPreview(): void {
+  const view = previewViews.find(v => v.id === viewSelect.value) ?? previewViews[0];
+  if (activeRenderer) activeRenderer.dispose();
+  previewScene = makeScene(PROFILES.B, view.id === "m0");
+  activeRenderer = previewScene.renderer;
+  const { scene, camera, renderer } = previewScene;
+  camera.position.fromArray(view.position);
+  camera.lookAt(new THREE.Vector3().fromArray(view.target));
+  renderer.render(scene, camera);
+  photoLink.href = view.photo;
+  const image = $("reference-image") as HTMLImageElement;
+  const filename = decodeURIComponent(view.photo.split("File:")[1]);
+  image.src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + filename;
+}
+function reviewRecord() {
+  return {
+    view: viewSelect.value, status: reviewStatus.value,
+    notes: reviewNotes.value, reference: photoLink.href,
+    recordedAt: new Date().toISOString()
+  };
+}
+const reviews: ReturnType<typeof reviewRecord>[] = [];
+$("save-review").addEventListener("click", () => {
+  reviews.push(reviewRecord());
+  $("review-result").textContent = JSON.stringify(reviews, null, 2);
+  saveJson({ towerEvidence, reviews }, "guangzhou-tower-review.json");
+});
+viewSelect.addEventListener("change", showPreview);
+showPreview();
+
