@@ -8,7 +8,8 @@ const presets = {
   aerial: { position: [850, 900, 850], target: [0, 80, 0], label: 'Aerial' }
 };
 type View = keyof typeof presets;
-const scene = new THREE.Scene();
+export const reconstructedScene = new THREE.Scene();
+const scene = reconstructedScene;
 scene.background = new THREE.Color(0xabc7d6);
 scene.fog = new THREE.Fog(0xabc7d6, 1600, 3400);
 const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.5, 4500);
@@ -73,19 +74,23 @@ let report: object = {};
 const reviews: Record<string, {status: string; notes: string; manualMinutes: number | null}> = {ground: {status: 'pending', notes: '', manualMinutes: null}, aerial: {status: 'pending', notes: '', manualMinutes: null}};
 const acceptance = byId<HTMLSelectElement>('comparison-acceptance');
 const minutes = byId<HTMLInputElement>('comparison-minutes');
-function draw() {
-  const preset = presets[view.value as View];
-  camera.position.fromArray(preset.position); camera.lookAt(new THREE.Vector3().fromArray(preset.target));
+export function updateSceneDetail(position: THREE.Vector3) {
   const counts = {near: 0, mid: 0, far: 0};
   for (const building of buildings) {
-    const detail = detailAtDistance(camera.position.distanceTo(building.center)) as keyof typeof counts;
+    const detail = detailAtDistance(position.distanceTo(building.center)) as keyof typeof counts;
     counts[detail]++;
     building.edges.visible = detail === 'near';
     building.mesh.visible = true;
   }
-  const towerDetail = detailAtDistance(camera.position.length());
+  const towerDetail = detailAtDistance(position.length());
   detailedTower.visible = towerDetail !== 'far';
   simplifiedTower.visible = towerDetail === 'far';
+  return {counts, towerDetail};
+}
+function draw() {
+  const preset = presets[view.value as View];
+  camera.position.fromArray(preset.position); camera.lookAt(new THREE.Vector3().fromArray(preset.target));
+  const {counts, towerDetail} = updateSceneDetail(camera.position);
   report = {
     ...comparisonReport(view.value, counts, towerDetail, {streets: streetReport(), tower: 'See tower evidence and photo review above'}, null), camera: preset, units: 'metres', origin: [113.3245, 23.1065],
     detail: {tower: towerDetail, buildings: counts, thresholdsM: [100, 700],

@@ -140,6 +140,19 @@
   <textarea id="comparison-notes" rows="4" placeholder="Record ground and aerial findings, sources and correction effort"></textarea>
   <button id="comparison-download" class="secondary">Download comparison report</button>
 </section>
+<section class="results" id="fixed-benchmark">
+  <p class="eyebrow">FIXED CAMERA BENCHMARK</p>
+  <h2>M0 and reconstructed scene</h2>
+  <p class="hint">Both scenes use the same 300 camera frames at 720p, with 30 warm-up frames. Each frame waits for WebGL completion. Keep the tab visible.</p>
+  <label for="machine-label">Machine label (reuse for repeat runs)</label>
+  <input id="machine-label" placeholder="e.g. Ryzen run 1" />
+  <button id="fixed-run">Run both scenes</button>
+  <button id="fixed-download" disabled>Download paired report</button>
+  <label for="fixed-import">Import paired reports</label>
+  <input id="fixed-import" type="file" accept=".json,application/json" multiple />
+  <pre id="fixed-result" role="status">Both machines unmeasured.</pre>
+</section>
+
 </main>
       <footer>Do not compare results across different browsers, power modes, or background-load conditions without recording those differences.</footer>
     </div>

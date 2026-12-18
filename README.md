@@ -131,3 +131,27 @@ comparison JSON. Reviews begin pending and effort is unknown until entered.
 Verify tower position, building heights, road widths, bridge elevations and
 ground elevation against independent sources. Bridges are currently drawn at
 ground level. OSM data is © OpenStreetMap contributors, ODbL 1.0.
+
+### Fixed camera performance comparison
+
+Use **M0 and reconstructed scene** in the preview. Enter a distinct machine
+label, run both scenes and download the paired JSON. Repeat at least twice on
+each machine with the same label for that machine. Import all reports together
+to compare runs by machine. Mismatched protocol or configuration is rejected.
+Missing machines remain unmeasured.
+
+The protocol uses 1280 × 720, pixel ratio 1, 30 warm-up frames and 300 timed
+frames per scene. Both use the same orbit camera and Three.js renderer settings.
+M0 uses the original tower and grid. The reconstruction uses the shared
+landmark and OSM street scene with its distance detail policy. Their lighting,
+ground and content differ, so timings describe whole scenes. Each measurement
+includes camera placement, scene detail updates where applicable, rendering and
+WebGL finish. Browser scheduling between frames is excluded. This synchronized
+measurement is not interactive FPS. Encoding, readback and disk I/O are
+unmeasured.
+
+Record browser, power mode and background load alongside each run. Reports
+include frame timings, mean, nearest-rank P95, renderer, WebGL version, browser
+user agent and Three.js revision. Software and recognizable hardware renderer
+names are classified from the reported string. Unrecognized or masked names
+remain unknown. No second-machine result is assumed.

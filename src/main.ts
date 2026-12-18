@@ -1,3 +1,4 @@
+import { reconstructedScene, updateSceneDetail } from './comparison';
 import * as THREE from "three";
 import "./style.css";
 import { makeReconstructedTower } from "./reconstructed-tower";
@@ -362,4 +363,78 @@ $("save-review").addEventListener("click", () => {
 });
 viewSelect.addEventListener("change", showPreview);
 showPreview();
+
+import { summarize, compareReports, renderingKind } from './benchmark-report.js';
+type PairedReport = {
+  protocol: string; machine: string; timestamp: string; config: Record<string, unknown>;
+  scenes: Record<string, { frameTimingsMs: number[]; renderer: string; rendering: string; [key: string]: unknown }>;
+};
+let paired: PairedReport | null = null;
+let imported: PairedReport[] = [];
+function displayPairs() {
+  try {
+    const result = compareReports(imported);
+    $("fixed-result").textContent = JSON.stringify(result, null, 2);
+  } catch (error) { $("fixed-result").textContent = String(error); }
+}
+$("fixed-run").addEventListener("click", async () => {
+  const button = $("fixed-run") as HTMLButtonElement;
+  const download = $("fixed-download") as HTMLButtonElement;
+  button.disabled = true; runButton.disabled = true; viewSelect.disabled = true; download.disabled = true;
+  paired = null;
+  const profile = PROFILES.A;
+  const config = { width: profile.width, height: profile.height, profile: profile.id,
+    highQuality: profile.highQuality, shadows: profile.shadows, cinematic: profile.cinematic,
+    frames: FRAME_COUNT, warmup: WARMUP_FRAMES, camera: 'orbit-v1', pixelRatio: 1,
+    threeRevision: THREE.REVISION, timing: 'camera-render-finish' };
+  const scenes: PairedReport['scenes'] = {};
+  try {
+    if (activeRenderer) { activeRenderer.dispose(); activeRenderer.forceContextLoss(); activeRenderer = null; }
+    for (const key of ['m0', 'reconstructed']) {
+      $("fixed-result").textContent = 'Measuring ' + key;
+      const {scene, camera, renderer} = makeScene(profile, true);
+      activeRenderer = renderer;
+      const measuredScene = key === 'm0' ? scene : reconstructedScene;
+      const gl = renderer.getContext();
+      const name = rendererName(gl);
+      const times: number[] = [];
+      for (let i = 0; i < WARMUP_FRAMES; i++) {
+        placeCamera(camera, i, profile.cinematic);
+        if (key !== 'm0') updateSceneDetail(camera.position);
+        renderer.render(measuredScene, camera); gl.finish();
+      }
+      for (let i = 0; i < FRAME_COUNT; i++) {
+        const start = performance.now();
+        placeCamera(camera, i, profile.cinematic);
+        if (key !== 'm0') updateSceneDetail(camera.position);
+        renderer.render(measuredScene, camera); gl.finish();
+        times.push(performance.now() - start);
+        if (i % 10 === 0) await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      }
+      scenes[key] = { frameTimingsMs: times, renderer: name, rendering: renderingKind(name),
+        ...summarize(times), runtime: { userAgent: navigator.userAgent, platform: navigator.platform,
+          webgl: gl.getParameter(gl.VERSION), vendor: gl.getParameter(gl.VENDOR) },
+        timestamp: new Date().toISOString() };
+      scene.traverse(object => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
+          object.geometry.dispose();
+          for (const material of Array.isArray(object.material) ? object.material : [object.material]) material.dispose();
+        }
+      });
+      renderer.dispose(); renderer.forceContextLoss(); activeRenderer = null;
+    }
+    paired = { timestamp: new Date().toISOString(), protocol: 'fixed-v1', machine: ($('machine-label') as HTMLInputElement).value || 'Local run', config, scenes };
+    download.disabled = false;
+    $("fixed-result").textContent = JSON.stringify(compareReports([paired]), null, 2);
+  } catch (error) { $("fixed-result").textContent = String(error); }
+  finally { button.disabled = false; runButton.disabled = false; viewSelect.disabled = false; showPreview(); }
+});
+$("fixed-download").addEventListener("click", () => { if (paired) saveJson(paired, 'fixed-camera-report.json'); });
+$("fixed-import").addEventListener("change", async event => {
+  try {
+    const files = Array.from((event.target as HTMLInputElement).files ?? []);
+    const next = await Promise.all(files.map(async file => JSON.parse(await file.text()) as PairedReport));
+    compareReports(next); imported = next; displayPairs();
+  } catch (error) { $("fixed-result").textContent = String(error); }
+});
 
