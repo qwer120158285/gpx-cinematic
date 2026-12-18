@@ -217,7 +217,6 @@ async function runBenchmark(): Promise<void> {
   const gpu = rendererName(gl);
   const timings: number[] = [];
   let peakMemory = memoryMb() ?? 0;
-  let lastFrameStart = 0;
 
   try {
     $("status").textContent = `Warming up · ${WARMUP_FRAMES} frames`;
@@ -235,7 +234,6 @@ async function runBenchmark(): Promise<void> {
       gl.finish();
       const elapsed = performance.now() - start;
       timings.push(elapsed);
-      lastFrameStart = elapsed;
       peakMemory = Math.max(peakMemory, memoryMb() ?? 0);
       if (frame % 3 === 0 || frame === FRAME_COUNT - 1) {
         $("progress").textContent = `${frame + 1} / ${FRAME_COUNT}`;
@@ -243,8 +241,9 @@ async function runBenchmark(): Promise<void> {
         await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
       }
     }
-    const totalMs = performance.now() - totalStart;
-    const average = timings.reduce((a, b) => a + b, 0) / timings.length;
+    const wallClockMs = performance.now() - totalStart;
+    const totalRenderMs = timings.reduce((a, b) => a + b, 0);
+    const average = totalRenderMs / timings.length;
     const info = renderer.info;
     const report = {
       project: "gpx-cinematic",
@@ -259,7 +258,7 @@ async function runBenchmark(): Promise<void> {
       timingMs: {
         average, median: percentile(timings, 0.5), p95: percentile(timings, 0.95),
         p99: percentile(timings, 0.99), min: Math.min(...timings), max: Math.max(...timings),
-        total: totalMs, effectiveFps: 1000 / average
+        totalRender: totalRenderMs, wallClock: wallClockMs, effectiveFps: 1000 / average
       },
       runtime: {
         userAgent: navigator.userAgent, platform: navigator.platform,
@@ -281,7 +280,7 @@ async function runBenchmark(): Promise<void> {
     $("avg").textContent = fmt(average);
     $("p95").textContent = fmt(percentile(timings, 0.95));
     $("fps").textContent = (1000 / average).toFixed(2);
-    $("total").textContent = `${(totalMs / 1000).toFixed(2)} s`;
+    $("total").textContent = `${(totalRenderMs / 1000).toFixed(2)} s`;
     $("gpu").textContent = gpu;
     $("memory").textContent = peakMemory ? `${peakMemory.toFixed(1)} MB` : "Unavailable";
     $("calls").textContent = String(info.render.calls);
