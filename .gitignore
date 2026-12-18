@@ -4,5 +4,9 @@ dist/
 *.tsbuildinfo
 .DS_Store
 *.log
-gpx-cinematic-benchmark-*.json
-guangzhou-tower-*-preview.png
+# Root-level browser downloads stay ignored; archived benchmark evidence is tracked.
+/gpx-cinematic-benchmark-*.json
+/guangzhou-tower-*-preview.png
+!bench/
+!bench/reports/
+!bench/reports/**
