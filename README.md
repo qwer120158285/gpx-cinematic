@@ -31,7 +31,8 @@ Open the local URL printed by Vite, choose a benchmark profile, and click **Run 
 
 ## Documentation
 
-- [Guangzhou Tower benchmark specification](docs/specs/guangzhou-tower-render-benchmark.md)
+- [M0 Guangzhou Tower benchmark specification (Issue #2)](https://github.com/qwer120158285/gpx-cinematic/issues/2)
+- [Renderer and offline video pipeline research (Issue #1)](https://github.com/qwer120158285/gpx-cinematic/issues/1)
 
 ## Project principles
 
