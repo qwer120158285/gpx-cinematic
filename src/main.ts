@@ -438,3 +438,26 @@ $("fixed-import").addEventListener("change", async event => {
   } catch (error) { $("fixed-result").textContent = String(error); }
 });
 
+
+import { runOffline } from './offline-experiment.js';
+$('offline-run').addEventListener('click', async () => {
+  const button = $('offline-run') as HTMLButtonElement;
+  button.disabled = true; runButton.disabled = true;
+  const result = $('offline-result');
+  try {
+    result.textContent = 'Running short experiment…';
+    if (activeRenderer) { activeRenderer.dispose(); activeRenderer.forceContextLoss(); activeRenderer = null; }
+    const {scene, camera, renderer} = makeScene(PROFILES.A, true);
+    activeRenderer = renderer;
+    const gl = renderer.getContext();
+    const draw = (i: number) => { placeCamera(camera, i, false); updateSceneDetail(camera.position); renderer.render(reconstructedScene, camera); };
+    draw(0); gl.finish();
+    const {video, report} = await runOffline(gl, draw, {renderer:rendererName(gl), userAgent:navigator.userAgent, platform:navigator.platform});
+    result.textContent = JSON.stringify(report, null, 2);
+    saveJson(report, 'offline-experiment.json');
+    const url = URL.createObjectURL(video), link = document.createElement('a');
+    link.href = url; link.download = 'offline-experiment.ivf'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch (e) { result.textContent = String(e); }
+  finally { button.disabled = false; runButton.disabled = false; showPreview(); }
+});
