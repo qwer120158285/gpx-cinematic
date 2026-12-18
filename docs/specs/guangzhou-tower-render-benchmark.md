@@ -98,6 +98,10 @@ For each run:
 
 The app records browser/WebGL metadata but cannot reliably identify every OS-level power or GPU setting. Those must be noted by the operator.
 
+### Known target-machine context (historical, verify before each run)
+
+The previously discussed target environment was a Mac with Intel Core i7-4870HQ (Haswell), macOS 12.7.6, Chrome 150, and WebGL ANGLE + SwiftShader software rendering (hardware GPU acceleration not active). An earlier, different rendering workload measured roughly 375 ms/frame; that figure is context only and is **not** a Guangzhou Tower benchmark result. Confirm the renderer string from the new report before interpreting results, because browser settings or runtime changes may alter the active renderer.
+
 ## 8. Acceptance criteria
 
 - [ ] The app starts locally using the documented npm commands.
