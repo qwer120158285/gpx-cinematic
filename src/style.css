@@ -38,3 +38,10 @@ h2 { margin: 4px 0 0; font-size: 21px; }
 .result-note { color: #8fa2b2; font-size: 12px; line-height: 1.6; }
 footer { padding: 24px 2px 0; line-height: 1.6; }
 @media (max-width: 720px) { #app { padding: 22px 14px; } .topbar { align-items: flex-start; flex-direction: column; } .metrics { grid-template-columns: repeat(2, 1fr); } .details { grid-template-columns: repeat(2, 1fr); } .control-main { align-items: stretch; flex-direction: column; } select { min-width: 0; width: 100%; } .section-heading { align-items: flex-start; flex-direction: column; } }
+
+#course-map, #course-chart { display: block; width: 100%; background: #101c28; border: 1px solid #293947; border-radius: 8px; }
+#course h3 { font-size: 15px; margin: 22px 0 10px; }
+#course .metrics { margin-top: 18px; }
+#course input[type=number] { width: 85px; padding: 10px; color: #e8eef5; background: #1b2a37; border: 1px solid #3a5061; border-radius: 7px; }
+#course input[type=file] { max-width: 100%; }
+#course-map .selected-segment { stroke-width: 5; }
