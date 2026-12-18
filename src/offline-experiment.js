@@ -1,3 +1,4 @@
+import { validateIvf } from './ivf-validation.js';
 import { flipRgbaRows } from './rgba-rows.js';
 import { estimate } from './offline-report.js';
 export async function runOffline(gl, draw, device) {
@@ -38,6 +39,7 @@ export async function runOffline(gl, draw, device) {
     v.setUint32(0,data.length,true); v.setUint32(4,i,true); parts.push(b,data);
   });
   const video = new Blob(parts, {type:'video/x-ivf'});
+  const validation = validateIvf(await video.arrayBuffer(), {width, height, frames});
   let disk = null, diskNote = 'Origin private filesystem unavailable';
   try {
     const root = await navigator.storage.getDirectory();
@@ -51,7 +53,7 @@ export async function runOffline(gl, draw, device) {
   } catch (e) { diskNote = String(e); }
   const stages = {render, readback, encoding, disk};
   return {video, report:{timestamp:new Date().toISOString(), width,height,fps,frames,device,
-    stagesMs:stages, diskNote, codec:'VP8/IVF', orientation:'WebGL rows converted to top-down',
+    stagesMs:stages, validation, diskNote, codec:'VP8/IVF', orientation:'WebGL rows converted to top-down',
     estimate:estimate(stages,frames,300),
     limitations:'Serial stage totals exclude setup, pixel array copying, IVF packaging and download; encoder timing includes frame construction and flush. 300 frames assumes unchanged scene complexity and throughput.'}};
 }
