@@ -4,6 +4,8 @@ Scope: static inspection of the shipped app plus `npm test` / `npm run build`.
 Per workflow, **no timed browser run was performed here** — repeated A–D runs are T2's
 job (#5). Items marked `runtime` below are code-verified but await T2's measured evidence.
 
+说明：由 `report.profile.id` 生成 JSON 下载文件名（验收项 9）是既有 Spec #2 §6 可下载报告接缝的实现细节，不是新增需求。
+
 ## Ticket #3 / Spec §8 checklist
 
 | # | Criterion | Status | Evidence |

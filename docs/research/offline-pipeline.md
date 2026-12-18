@@ -1,11 +1,14 @@
 # 离线帧生产与编码流水线架构（T4 研究稿）
 
+> 测量数字的唯一权威来源是 `bench/README.md`；本文中重复出现的数值均仅为便于自洽阅读的引用，如与权威来源不一致，以 `bench/README.md` 为准。
+
 - 关联：Spec #2 研究问题 2、Ticket #4
 - 状态：架构研究，不含运行时代码；本里程碑不实现完整产品
 - 机器背景：MacBookPro11,5 / i7-4870HQ / 16 GB / macOS 12.7.6 / Chrome 150（来源：CONTEXT.md、Spec #2；实际 WebGL renderer 字符串以当次报告为准）
 - 输出目标：1920×1080、30 fps、60 分钟 = 108,000 帧（来源：Spec #2）
 
-> 本文的"事实"只陈述可由一手文档或 Spec 直接核对的内容；所有性能数字，除非明确标为"推导"，否则都视为未知。历史约 375 ms/frame 是**不同工作负载**的上下文，**不是**广州塔基准结果，本文不把它用于任何时间估算。
+> 本文于 T2 基准归档前与 T4 并行写作，下表及变量表中的已知数值是合并后的同步更新（F4、U1、§12.1 的 `t_r`）；架构结论未因此改动。
+> 本文的"事实"只陈述可由一手文档或 Spec 直接核对的内容；性能数字仅在有一手报告支撑时给出（见 F4 与 `bench/README.md`），其余仍标为未知。历史约 375 ms/frame 是**不同工作负载**的上下文，**不是**广州塔基准结果，本文不把它用于任何时间估算或当前结论。
 
 ---
 
@@ -21,7 +24,7 @@
 - F1 初始输出 1920×1080 / 30 fps / 离线批量；60 分钟 = 108,000 帧。
 - F2 M0 基准**只**测浏览器渲染（`renderer.render` + `gl.finish()` + `performance.now()`），明确**不含** FFmpeg 编码和持久化帧输出（Spec §6、§9）。
 - F3 当前目标机历史上观察到 ANGLE + SwiftShader 软件 WebGL；须以当次报告 renderer 字符串为准。
-- F4 截至本文写作，集成分支上**没有** A–D 的 JSON 报告，也没有 `bench/` 目录（已核查 `integration/issue-2-m0-benchmark` HEAD=`89fc187`），因此任何"当前渲染耗时"都不可得。
+- F4 本文写作时集成分支尚无 A–D 报告；T2 合并后已有 `bench/README.md` 与 `bench/reports/{A,B,C,D}/` 下归档的 16 份 JSON（每档 1 次预热 + 3 次有效运行），**render-only 单帧耗时已有实测**：run-level 平均值的中位数为 A 0.3527 / B 0.2447 / C 0.3147 / D 0.2923 ms（硬件 ANGLE / AMD Radeon R9 M370X，WebGL2，非 SwiftShader）。该口径只覆盖 `renderer.render + gl.finish()`，不含回读、传输、编码与落盘；`t_rb`、`t_x`、`t_e` 仍未知（U1–U3）。
 
 ### 1.2 WebGL / Canvas 能力（一手来源）
 - F5 `gl.readPixels(x,y,w,h,format,type,pixels)` 从**当前绑定的 color framebuffer** 读取像素到调用者提供的 TypedArray；`format=RGBA`、`type=UNSIGNED_BYTE` 对应 `Uint8Array`；原点在左下角；WebGL2 还可用带 `dstOffset` 的重载。[MDN readPixels](https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext/readPixels)
@@ -63,7 +66,7 @@
 ---
 
 ## 3. 未知（Unknowns，必须实测后才能定论）
-- U1 当前机器 A–D 各档 `t_render`（M0 完成前未知；F4）。
+- U1 当前机器 A–D 各档 `t_render`：M0 render-only 基线已测得（F4：`bench/README.md`，A 0.3527 / B 0.2447 / C 0.3147 / D 0.2923 ms）；真实场景/真实资产的 `t_r` 仍未知，须按 §11 Stage 1 重测。
 - U2 `readRenderTargetPixels(Async)` 的实际回读耗时/阻塞特性，尤其 SwiftShader 路径（F3）。
 - U3 FFmpeg-only 编码吞吐 `t_e`、CRF/preset 对 CPU 与体积的影响、该机磁盘写吞吐。
 - U4 跨后端/浏览器版本帧像素是否 bit-exact（影响"重放是否逐字节一致"）。
@@ -285,7 +288,7 @@ GPX ──Stage0──> RouteModel ──Stage1──> FrameSpec(i) ──Stage2
 | `N` | 总帧数（60 min = 108,000） | 事实 F1 |
 | `W,H` | 1920, 1080 | 事实 F1 |
 | `B` | 每帧字节数 = `W×H×4 = 8,294,400` | 推导 D1 |
-| `t_r` | 单帧渲染耗时（含 `finish()` 同步） | **未知 U1**，Stage1 实测 |
+| `t_r` | 单帧渲染耗时（含 `finish()` 同步） | **部分已知**：M0 render-only 基线 A 0.3527 / B 0.2447 / C 0.3147 / D 0.2923 ms（F4，run-level 平均的中位数；`bench/README.md`）。真实场景值仍**未知 U1**，Stage1 重测 |
 | `t_rb` | 单帧回读耗时（含 fence 等待） | **未知 U2**，Stage2 实测 |
 | `t_x` | 单帧传输/入队开销 | **未知 U5**，Stage2 实测 |
 | `t_e` | 单帧 FFmpeg 编码耗时（CPU） | **未知 U3**，Stage3 实测 |
@@ -306,10 +309,10 @@ GPX ──Stage0──> RouteModel ──Stage1──> FrameSpec(i) ──Stage2
 - 图片序列模式额外：`N×P`（`P` 为单帧图片平均字节，未知 U6）+ 目录/inode 开销；这是默认不选它的量化理由之一。
 
 ### 12.3 用法与"假设示例"
-公式填入 Stage1–3 的**实测** `t_r/t_rb/t_x/t_e` 后即可给出预算。**当前无任何实测值**（F4/U1–U3），因此这里只给一个纯占位的**假设示例**，不得当作结论：
+公式填入 Stage1–3 的**实测** `t_r/t_rb/t_x/t_e` 后即可给出预算。目前只有 `t_r` 的 M0 render-only 基线（F4），`t_rb/t_x/t_e` 仍未知（U2/U3/U5），因此这里只给一个纯占位的**假设示例**，不得当作结论：
 > 若（纯假设，非实测）`t_r=100 ms`、`t_rb=10 ms`、`t_x=5 ms`、`t_e=20 ms`：
 > `t_p=115 ms` → `max(t_p,t_e)=115 ms` → `T_pipe ≈ 108,000×0.115 s = 12,420 s ≈ 3.45 h`（不含 setup/teardown）；同参数 `T_serial ≈ 108,000×0.135 = 14,580 s ≈ 4.05 h`。
-> 这些数字仅演示公式用法；真实值必须等 A–D 与各阶段报告。历史 375 ms/frame 属不同工作负载，**未**代入本示例。
+> 这些数字仅演示公式用法；`t_r` 的实测基线见 F4 与 `bench/README.md`，其余真实值必须等各阶段报告。历史 375 ms/frame 属不同工作负载，**未**代入本示例。
 
 ---
 

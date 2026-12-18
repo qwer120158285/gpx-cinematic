@@ -1,5 +1,7 @@
 # ADR 0001 — Renderer and video-pipeline roadmap (M0 decision gate)
 
+> `bench/README.md` is the canonical source for all measurement numbers; repeated figures below are citations for self-containment and must not override it.
+
 - Status: **Accepted — this document is the single decision gate for the next milestone**
 - Date: 2026-12-18
 - Owner: T5 / ticket #7, part of Spec #2; orchestrator posts the summary comment to #2 (this file is not posted by the implementer)
@@ -24,7 +26,7 @@
 - Hardware path, identical in all 16 reports: `ANGLE (ATI Technologies Inc., AMD Radeon R9 M370X OpenGL Engine, OpenGL 4.1)` — **hardware-accelerated WebGL2, not SwiftShader**. This falsifies the historical "software WebGL" assumption (T3 §0).
 - Machine: MacBookPro11,5 / i7-4870HQ @ 2.50 GHz / 16 GB / macOS 12.7.6 / Chrome 150 (T2 `bench/README.md`).
 - Timing seam (`Spec #2 §6`, T1 item 7): `performance.now()` around `placeCamera()` + `renderer.render()` + `gl.finish()`. It covers camera update, JS submission and synchronized GPU completion — and **excludes** pixel readback, browser compositing, cross-process transfer, FFmpeg encoding and disk I/O.
-- The tower shell is a `wireframe: true` material; the scene is ~1k–2.4k triangles. Frame timings sit at a ~0.1 ms quantization floor with `min = 0`. The A/B/C/D deltas (0.04–0.11 ms) are at or below that floor and are non-monotone (720p A is *slower* than 1080p B; cinematic D is *faster* than stable C). They therefore **cannot** attribute cost to resolution, geometry, shadows or camera form (T3 §2.1).
+- The tower shell is a `wireframe: true` material; the scene is ~1k–2.4k triangles. Frame timings sit at a ~0.1 ms quantization floor where the per-run minimum is 0 or 0.1 ms (A runs are all 0.1 ms; B is 0; C/D are mixed). The A/B/C/D profile deltas span 0.022–0.108 ms — at or below that floor and non-monotone (720p A is *slower* than 1080p B; cinematic D is *faster* than stable C). They therefore **cannot** attribute cost to resolution, geometry, shadows or camera form (T3 §2.1).
 - `1000 / avg` (thousands of "FPS") is the inverse of a synchronized micro-benchmark, **not** achievable video output throughput (T3 §2.3).
 
 ### 1.2 What the baseline does and does not cover

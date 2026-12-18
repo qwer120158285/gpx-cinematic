@@ -1,5 +1,7 @@
 # Three.js/WebGL 渲染器架构研究（T3 研究稿）
 
+> 测量数字的唯一权威来源是 `bench/README.md`；本文中重复出现的数值均仅为便于自洽阅读的引用，如与权威来源不一致，以 `bench/README.md` 为准。
+
 - 关联：Spec #2 研究问题 1、Ticket #6；上游证据：T1 `docs/validation/m0-acceptance.md`、T2 `bench/README.md` + 16 份 JSON 报告、T4 `docs/research/offline-pipeline.md`
 - 状态：架构研究，不含运行时代码；本里程碑不实现完整产品、不升级硬件、不引入完整 GIS/城市栈
 - 机器：MacBookPro11,5 / i7-4870HQ / 16 GB / macOS 12.7.6 / Chrome 150（来源：T2 `bench/README.md`）
