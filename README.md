@@ -95,3 +95,20 @@ Published dimensions are factual references from copyrighted publications. No fi
 - [Tim Wu, aerial photograph](https://commons.wikimedia.org/wiki/File:Canton_Tower_20220626_%28cropped_2%29.jpg), CC BY-SA 4.0.
 
 Images are displayed from their source without modification. Licenses and attribution are available on each file page.
+
+### OSM street reconstruction experiment
+
+The street preview uses the retained `data/canton-osm.osm` snapshot of the area south of Canton Tower. The sample is geographically representative and has not been verified against the race alignment. The plan and oblique views show mapped highway centerlines and building footprints. Road widths are illustrative. Building heights use numeric `height` values in metres, then `building:levels` × 3 m, then 9 m. Levels and fixed heights are estimates. Numeric height tags are mapped values and have not been independently surveyed.
+
+To reproduce the snapshot request:
+
+```powershell
+Invoke-WebRequest 'https://api.openstreetmap.org/api/0.6/map?bbox=113.323,23.105,113.328,23.110' -OutFile data/canton-osm.osm
+python scripts/export-streets.py
+```
+
+The live API changes over time. Use the committed XML for the original experiment. The exporter includes highway and building ways with at least one vertex inside the bounds, retaining their full geometry. Relations and features crossing the bounds without an interior vertex are excluded. Counts are ways, not unique buildings or road lengths. Height coverage is the number of included building ways with a positive numeric height divided by all included building ways. The sample contains 22 road ways and 22 building ways, with 0 tagged heights, 17 level-based estimates and 5 fixed estimates. Road completeness remains unknown without independent ground truth.
+
+© OpenStreetMap contributors. Data is available under the [ODbL](https://www.openstreetmap.org/copyright). The XML and derived JSON retain source data. Review ODbL obligations before redistributing a derived database.
+
+Manual work remains unmeasured. Check road alignment, access, widths and building footprints and heights against independent references. The preview allows reviewers to record corrections and elapsed minutes in the downloaded JSON.
