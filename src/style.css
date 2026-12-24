@@ -8,6 +8,10 @@ body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 50% -
 h1 { margin: 8px 0; font-size: clamp(25px, 4vw, 38px); letter-spacing: -.04em; }
 .subtitle, .hint, footer { color: #91a1b2; font-size: 13px; }
 .topbar a { color: #9bd4dc; text-decoration: none; font-size: 13px; white-space: nowrap; }
+.experiment-nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border: 1px solid #293947; border-radius: 12px; background: #111d28; }
+.experiment-nav a { padding: 9px 13px; border-radius: 7px; color: #b9e5df; background: #1b3039; text-decoration: none; font-size: 14px; }
+.experiment-nav a:hover, .experiment-nav a:focus-visible { color: #07151a; background: #83d5c2; }
+#tower-preview, #course, #elevation, #streets, #comparison, #fixed-benchmark { scroll-margin-top: 16px; }
 .stage { overflow: hidden; border: 1px solid #2a3b4b; border-radius: 14px; background: #101c28; box-shadow: 0 20px 70px #0005; }
 .stage-label { display: flex; align-items: center; gap: 9px; padding: 13px 17px; border-bottom: 1px solid #263746; }
 .stage-label span:last-child { margin-left: auto; color: #a6b5c4; letter-spacing: 0; }
@@ -38,3 +42,48 @@ h2 { margin: 4px 0 0; font-size: 21px; }
 .result-note { color: #8fa2b2; font-size: 12px; line-height: 1.6; }
 footer { padding: 24px 2px 0; line-height: 1.6; }
 @media (max-width: 720px) { #app { padding: 22px 14px; } .topbar { align-items: flex-start; flex-direction: column; } .metrics { grid-template-columns: repeat(2, 1fr); } .details { grid-template-columns: repeat(2, 1fr); } .control-main { align-items: stretch; flex-direction: column; } select { min-width: 0; width: 100%; } .section-heading { align-items: flex-start; flex-direction: column; } }
+
+#course-map, #course-chart { display: block; width: 100%; background: #101c28; border: 1px solid #293947; border-radius: 8px; }
+#course h3 { font-size: 15px; margin: 22px 0 10px; }
+#course .metrics { margin-top: 18px; }
+#course input[type=number] { width: 85px; padding: 10px; color: #e8eef5; background: #1b2a37; border: 1px solid #3a5061; border-radius: 7px; }
+#course input[type=file] { max-width: 100%; }
+#course-map .selected-segment { stroke-width: 5; }
+
+/* Keep translated controls and data panels within the available width. */
+main, section, .control-main, .metrics > *, .details > * { min-width: 0; }
+.control-main { align-items: center; gap: 10px 14px; }
+label { line-height: 1.5; }
+select, input, textarea, button { font-family: inherit; }
+select { min-width: 0; max-width: 100%; }
+input:not([type=checkbox]), textarea {
+  max-width: 100%; padding: 10px 12px; color: #e8eef5;
+  background: #1b2a37; border: 1px solid #3a5061; border-radius: 7px;
+}
+input[type=number] { width: 90px; }
+input[type=checkbox] { accent-color: #83d5c2; vertical-align: middle; }
+textarea { display: block; width: 100%; resize: vertical; margin: 7px 0 12px; line-height: 1.5; }
+#tower-preview > label, .results > label { display: inline-block; margin: 12px 8px 6px 0; }
+#reference-image { display: block; margin-top: 14px; }
+#reference-image:not([src]), #reference-image[src=""] { display: none; }
+a { color: #9bd4dc; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; overflow: auto; color: #b5c7d5; }
+pre:empty { display: none; }
+.results svg { display: block; width: 100%; height: auto; background: #101c28; border: 1px solid #293947; border-radius: 8px; }
+#comparison-viewport { overflow: hidden; border-radius: 8px; background: #101c28; }
+#comparison-viewport canvas { display: block; max-width: 100%; }
+.results h3 { margin: 22px 0 10px; font-size: 15px; }
+.results p, .subtitle { line-height: 1.6; }
+.results button, .controls button { margin-bottom: 4px; }
+.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.details { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.metrics strong { overflow-wrap: anywhere; font-size: clamp(18px, 2.5vw, 26px); }
+.section-heading { flex-wrap: wrap; }
+.stage-footer { flex-wrap: wrap; gap: 8px; }
+@media (max-width: 720px) {
+  .metrics, .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls, .results { padding: 14px; }
+  .control-main { align-items: stretch; }
+  .control-main select, .control-main button { width: 100%; }
+  .stage-label { flex-wrap: wrap; }
+}

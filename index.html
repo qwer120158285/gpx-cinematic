@@ -1,68 +1,170 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101923" />
-    <title>Guangzhou Tower · Render Benchmark</title>
+    <title>广州塔 · 场景与渲染实验</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div>
-          <p class="eyebrow">GPX CINEMATIC / MILESTONE 0</p>
-          <h1>Guangzhou Tower Render Benchmark</h1>
-          <p class="subtitle">A reproducible 300-frame Three.js benchmark for your local machine.</p>
+          <p class="eyebrow">GPX CINEMATIC / 技术验证</p>
+          <h1>广州塔场景与渲染实验</h1>
+          <p class="subtitle">在本机预览赛道与地标，并运行可复现的 300 帧 Three.js 基准测试。</p>
         </div>
-        <a href="https://github.com/qwer120158285/gpx-cinematic" target="_blank" rel="noreferrer">Project repository ↗</a>
+        <a href="https://github.com/qwer120158285/gpx-cinematic" target="_blank" rel="noreferrer">项目仓库 ↗</a>
       </header>
+      <nav class="experiment-nav" aria-label="实验预览导航">
+        <a href="#tower-preview">广州塔模型</a>
+        <a href="#course">GPX 赛道</a>
+        <a href="#elevation">高程与爬升</a>
+        <a href="#streets">OSM 街区</a>
+        <a href="#comparison">地面与鸟瞰镜头</a>
+        <a href="#fixed-benchmark">渲染基准</a>
+      </nav>
       <main>
+        <section class="controls" id="tower-preview">
+          <div class="control-main">
+            <label for="view">广州塔视角</label>
+            <select id="view"></select>
+            <a id="photo" target="_blank" rel="noreferrer">查看参考照片 ↗</a>
+          </div>
+          <img id="reference-image" alt="广州塔参考照片" style="max-height:420px;max-width:100%;object-fit:contain" />
+          <p class="hint">参考照片的拍摄角度与预设镜头可能不同。北侧照片由 Brücke-Osteuropa 提供（CC0），对侧由 Chinatravelsavvy 提供（CC BY-SA 3.0），鸟瞰由 Tim Wu 提供（CC BY-SA 4.0）。点击链接查看原图与许可。</p>
+          <label for="review-status">人工验收</label>
+          <select id="review-status">
+            <option value="pending">待验收</option>
+            <option value="accepted">通过</option>
+            <option value="changes-requested">需要修改</option>
+          </select>
+          <label for="review-notes">轮廓、比例与结构观察</label>
+          <textarea id="review-notes" rows="3" placeholder="记录与参考照片的差异"></textarea>
+          <button id="save-review">保存验收记录（JSON）</button>
+          <pre id="review-result"></pre>
+        </section>
         <section class="stage">
-          <div class="stage-label"><span class="live-dot"></span> LIVE VIEWPORT <span id="resolution">1920 × 1080</span></div>
-          <div id="viewport"><div class="placeholder">The scene will appear here when the page loads.</div></div>
+          <div class="stage-label"><span class="live-dot"></span> 实时预览 <span id="resolution">1920 × 1080</span></div>
+          <div id="viewport"><div class="placeholder">场景加载后将在此显示。</div></div>
           <div class="stage-footer">
-            <span id="status">Ready · 10 seconds · 30 FPS · 300 frames</span>
+            <span id="status">就绪 · 10 秒 · 30 FPS · 300 帧</span>
             <span id="progress">0 / 300</span>
           </div>
           <div class="progress-track"><div id="progress-bar"></div></div>
         </section>
         <section class="controls">
           <div class="control-main">
-            <label for="profile">Benchmark profile</label>
+            <label for="profile">基准测试配置</label>
             <select id="profile">
-              <option value="A">A · 720p · Base geometry</option>
-              <option value="B" selected>B · 1080p · Base geometry</option>
-              <option value="C">C · 1080p · High quality + shadows</option>
-              <option value="D">D · 1080p · Cinematic camera + shadows</option>
+              <option value="A">A · 720p · 基础几何</option>
+              <option value="B" selected>B · 1080p · 基础几何</option>
+              <option value="C">C · 1080p · 高质量与阴影</option>
+              <option value="D">D · 1080p · 电影镜头与阴影</option>
             </select>
-            <button id="run">Run benchmark</button>
+            <button id="run">运行基准测试</button>
           </div>
-          <p class="hint">Warm-up: 30 frames (excluded). Timed run: 300 frames. Each frame calls WebGL finish to include completed GPU work. Keep this tab foregrounded.</p>
+          <p class="hint">先预热 30 帧，再测量 300 帧。每帧等待 WebGL 完成 GPU 工作。测试时请保持此标签页位于前台。</p>
         </section>
         <section class="results">
           <div class="section-heading">
-            <div><p class="eyebrow">MEASUREMENTS</p><h2>Run results</h2></div>
-            <button id="download" class="secondary" disabled>Download JSON report</button>
+            <div><p class="eyebrow">性能测量</p><h2>测试结果</h2></div>
+            <button id="download" class="secondary" disabled>下载 JSON 报告</button>
           </div>
           <div class="metrics">
-            <article><span>Average frame</span><strong id="avg">—</strong></article>
-            <article><span>P95 frame</span><strong id="p95">—</strong></article>
-            <article><span>Effective FPS</span><strong id="fps">—</strong></article>
-            <article><span>Total render time</span><strong id="total">—</strong></article>
+            <article><span>平均帧耗时</span><strong id="avg">—</strong></article>
+            <article><span>P95 帧耗时</span><strong id="p95">—</strong></article>
+            <article><span>等效帧率 FPS</span><strong id="fps">—</strong></article>
+            <article><span>总渲染耗时</span><strong id="total">—</strong></article>
           </div>
           <div class="details">
-            <div><span>WebGL renderer</span><strong id="gpu">—</strong></div>
-            <div><span>Peak JS heap</span><strong id="memory">—</strong></div>
-            <div><span>Draw calls (last frame)</span><strong id="calls">—</strong></div>
-            <div><span>Triangles (last frame)</span><strong id="triangles">—</strong></div>
-            <div><span>Frame range</span><strong id="range">—</strong></div>
-            <div><span>Model note</span><strong>Procedural visual approximation</strong></div>
+            <div><span>WebGL 渲染器</span><strong id="gpu">—</strong></div>
+            <div><span>JS 堆内存峰值</span><strong id="memory">—</strong></div>
+            <div><span>绘制调用（末帧）</span><strong id="calls">—</strong></div>
+            <div><span>三角形（末帧）</span><strong id="triangles">—</strong></div>
+            <div><span>帧耗时范围</span><strong id="range">—</strong></div>
+            <div><span>模型说明</span><strong>依据公开尺寸重建，细节为估算</strong></div>
           </div>
-          <p id="result-note" class="result-note">No benchmark has been run yet. Results are measured in this browser on this machine.</p>
+          <p id="result-note" class="result-note">尚未运行测试。结果由本机浏览器实测。</p>
         </section>
-      </main>
-      <footer>Do not compare results across different browsers, power modes, or background-load conditions without recording those differences.</footer>
+
+<section class="results" id="course">
+  <p class="eyebrow">赛道实验</p>
+  <h2>GPX 赛道预览</h2>
+  <p class="hint">轨迹点之间用直线连接，仅供检查。真实道路走向仍需核实。</p>
+  <div class="control-main">
+    <label for="gpx-file">导入 GPX</label><input id="gpx-file" type="file" accept=".gpx,application/gpx+xml" />
+    <button id="reset-course" class="secondary">恢复样本</button>
+  </div>
+  <p id="course-status" class="hint" role="status"></p>
+  <div class="metrics" id="course-metrics"></div>
+  <h3>轨迹 · 地理概览</h3>
+  <svg id="course-map" viewBox="0 0 800 360" role="img" aria-label="轨迹概览，已标出稀疏连接"></svg>
+  <h3>点间距与高程</h3>
+  <svg id="course-chart" viewBox="0 0 800 260" role="img" aria-label="沿途点间距与高程"></svg>
+  <p class="hint">青绿色为轨迹或高程，琥珀色表示间距超过 500 米。图表使用累计直线距离。</p>
+  <h3 id="elevation">高程与地形对比</h3>
+  <svg id="elevation-chart" viewBox="0 0 800 190" role="img" aria-label="沿赛道距离对比 GPX 与地形高程"></svg>
+  <p class="hint">青绿色为 GPX，紫色为地形，琥珀色表示高差超过 10 米，需进一步核查。</p>
+  <p id="elevation-summary" class="hint"></p>
+  <p class="hint">桥面核查 · 海心桥连接二沙岛与广州塔附近，是一座人行桥。公开的 198 米拱跨数据无法确定桥面高程或 GPX 走向。地形网格无法验证桥面高度。详见高程证据说明。</p>
+  <h3>代表性实验路段</h3>
+  <div class="control-main">
+    <label for="range-preset">选择依据</label>
+    <select id="range-preset"><option value="gap">最大稀疏间隔</option><option value="start">起始 5 公里</option><option value="custom">自定义点位范围</option></select>
+    <label for="range-start">起点编号（从 1 开始）</label><input id="range-start" type="number" min="1" />
+    <label for="range-end">终点编号</label><input id="range-end" type="number" min="2" />
+    <button id="course-download" class="secondary">下载赛道报告</button>
+  </div>
+  <p id="range-summary" class="hint" role="status"></p>
+  <p id="course-source" class="hint"></p>
+</section>
+      <section class="results" id="streets">
+  <p class="eyebrow">OSM 街区重建</p>
+  <h2>海心沙、连接桥与广州塔 OSM 局部数据</h2>
+  <p class="hint">覆盖海心沙、连接桥、广州塔及周边街区。平面和斜视图共享同一 WGS84 快照。范围为 113.315–113.338°E、23.102–23.122°N。</p>
+  <label for="street-view">街区视角</label>
+  <select id="street-view"><option value="plan">平面</option><option value="oblique">斜视</option></select>
+  <label><input type="checkbox" id="street-course" checked> 显示范围内的 GPX 样本点</label><p>GPX 点之间为直线连接，道路匹配尚未核实。</p>
+  <svg id="street-map" viewBox="0 0 800 480" role="img" aria-label="海心沙 OSM 水域、绿地、道路、桥与建筑地图"></svg>
+  <p class="hint">蓝色多边形为 OSM 水域，蓝色线为水道中心线；绿色为 OSM 公园/绿地；橙线为桥道路。OSM 没有海岸线几何，河道线不代表水面边界。建筑无高度时 3D 高度为示意估值。</p>
+  <p id="street-summary" class="hint"></p>
+  <p class="hint">地图与 3D 使用同一 OSM 导出及米制原点。OSM 快照、查询说明、许可和缺口随报告导出。<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 贡献者 · ODbL</a></p>
+  <label for="street-notes">人工修正与发现</label>
+  <textarea id="street-notes" rows="3" placeholder="记录道路走向、建筑轮廓与高度修正"></textarea>
+  <label for="street-effort">核查耗时（分钟，测量后填写）</label>
+  <input id="street-effort" type="number" min="0" />
+  <button id="street-download" class="secondary">下载街区报告</button>
+</section>
+<section class="results" id="comparison">
+  <div class="section-heading"><span class="eyebrow">场景对照</span><h2>海心沙与广州塔 · 地面与鸟瞰镜头</h2></div>
+  <p class="hint">地面、街道近景与鸟瞰共用米制场景。立面纹理、屋顶设备和道路标线为程序化示意。</p>
+  <label for="comparison-view">镜头</label>
+  <select id="comparison-view"><option value="ground">地面</option><option value="street">街道近景</option><option value="aerial">鸟瞰</option></select>
+  <div id="comparison-viewport" style="margin-top:14px; width:100%; min-height:180px"></div>
+  <p id="comparison-status" class="hint"></p>
+  <p class="hint">3D 场景与上方地图共享 OSM 范围、要素与地理原点。没有生成缺失的海岸线或水面边界；水道按中心线显示。建筑高度、道路宽度及桥面高程仍待核实。© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者 · ODbL</a>。</p>
+  <label for="comparison-acceptance">镜头验收</label><select id="comparison-acceptance"><option value="pending">待验收</option><option value="accepted">通过</option><option value="changes requested">需要修改</option></select><label for="comparison-minutes">核查耗时（分钟）</label><input id="comparison-minutes" type="number" min="0" />
+<label for="comparison-notes">镜头验收、人工修正与缺口</label>
+  <textarea id="comparison-notes" rows="4" placeholder="记录地面与鸟瞰观察、来源和修正耗时"></textarea>
+  <button id="comparison-download" class="secondary">下载镜头对照报告</button>
+</section>
+<section class="results" id="fixed-benchmark">
+  <p class="eyebrow">固定镜头基准</p>
+  <h2>M0 粗模与重建场景对照</h2>
+  <p class="hint">两个场景使用相同的 720p、300 帧镜头，先预热 30 帧。每帧等待 WebGL 完成。请保持标签页位于前台。</p>
+  <label for="machine-label">机器名称（重复运行时保持一致）</label>
+  <input id="machine-label" placeholder="例如 Ryzen 第一次" />
+  <button id="fixed-run">运行两个场景</button>
+  <button id="fixed-download" disabled>下载对照报告</button>
+  <label for="fixed-import">导入对照报告</label>
+  <input id="fixed-import" type="file" accept=".json,application/json" multiple />
+  <pre id="fixed-result" role="status">两台机器均未测量。</pre>
+</section>
+
+<section class="results"><h2>离线视频实验</h2><p>生成 720p、VP8 编码的 12 帧 IVF 短片和 JSON 报告。实验完成后可分别下载。</p><button id="offline-run">运行实验</button><button id="offline-video" disabled>下载 IVF</button><button id="offline-report" disabled>下载 JSON</button><pre id="offline-result" role="status">尚未测量。</pre></section></main>
+      <footer>比较不同浏览器、电源模式或后台负载下的结果时，请记录这些差异。</footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
-  </body>
+  <script type="module" src="/src/course.ts"></script><script type="module" src="/src/streets.ts"></script><script type="module" src="/src/comparison.ts"></script></body>
 </html>

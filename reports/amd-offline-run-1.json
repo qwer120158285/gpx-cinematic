@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-12-18T17:13:56.715Z",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "frames": 12,
+  "device": {
+    "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001636) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "platform": "Win32"
+  },
+  "stagesMs": { "render": 7.299999982118607, "readback": 59.10000002384186, "encoding": 90, "disk": 30.099999994039536 },
+  "diskNote": "Origin private filesystem write and close; OS cache may absorb writes",
+  "codec": "VP8/IVF",
+  "orientation": "WebGL bottom-up; image is vertically flipped",
+  "estimate": {
+    "totalMs": 4662.5,
+    "measuredStagesMs": { "render": 7.299999982118607, "readback": 59.10000002384186, "encoding": 90, "disk": 30.099999994039536 },
+    "targetFrames": 300,
+    "sampleFrames": 12,
+    "assumption": "Linear serial scaling; excludes setup and overlap"
+  },
+  "limitations": "Serial stage totals exclude setup, pixel array copying, IVF packaging and download; encoder timing includes frame construction and flush. 300 frames assumes unchanged scene complexity and throughput."
+}
