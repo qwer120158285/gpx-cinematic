@@ -16,17 +16,18 @@ export function renderHaixinshaMap(features, selectionBounds, { oblique = false,
     const { category, tags } = feature.properties;
     const islet = tags.place === 'islet' && feature.geometry.type === 'Polygon';
     if (feature.geometry.type === 'Polygon' && (category === 'water' || category === 'green')) {
-      const ring = feature.geometry.coordinates[0];
+      const rings = feature.geometry.coordinates;
+      const path = rings.map(ring => `M ${polygonPoints(ring).replaceAll(',', ' ')} Z`).join(' ');
       const fill = islet ? '#7e8848' : category === 'water' ? '#287391' : '#46764e';
       const stroke = islet ? '#f3d36b' : category === 'water' ? '#65b7ce' : '#77a66c';
-      content += `<polygon data-feature-id="${feature.id}" points="${polygonPoints(ring)}" fill="${fill}" fill-opacity=".72" fill-rule="evenodd" stroke="${stroke}" stroke-width="${islet ? 4 : 2}"><title>${islet ? `OSM place=islet · ${tags.name || feature.id} · 地图标注的岛屿/公园范围，非独立测绘岸线` : `OSM ${category === 'water' ? '水域' : '绿地/公园'} ${feature.id}`}</title></polygon>`;
+      content += `<path data-feature-id="${feature.id}" d="${path}" fill="${fill}" fill-opacity=".72" fill-rule="evenodd" stroke="${stroke}" stroke-width="${islet ? 4 : 2}"><title>${islet ? `OSM place=islet · ${tags.name || feature.id} · 地图标注的岛屿/公园范围，非独立测绘岸线` : `OSM ${category === 'water' ? '水域' : '绿地/公园'} ${feature.id}`}</title></path>`;
       if (islet) {
         const labelPoint = point([113.3203, 23.1141]);
         const [x, y] = labelPoint.split(',');
         content += `<text x="${x}" y="${y}" fill="#fff0b0" font-size="12" text-anchor="middle">海心沙亚运公园 · 地图标注岛屿</text>`;
       }
     } else if (category === 'water' && feature.geometry.type === 'LineString') {
-      content += `<polyline points="${polygonPoints(feature.geometry.coordinates)}" fill="none" stroke="#65b7ce" stroke-width="${oblique ? 4 : 6}"><title>waterway line ${feature.id} · not water surface boundary</title></polyline>`;
+      content += `<polyline points="${polygonPoints(feature.geometry.coordinates)}" fill="none" stroke="#65b7ce" stroke-width="${oblique ? 4 : 6}"><title>OSM 水道线 ${feature.id} · 非水面边界</title></polyline>`;
     } else if (category === 'road') {
       content += `<polyline points="${polygonPoints(feature.geometry.coordinates)}" fill="none" stroke="${feature.properties.bridge ? '#f58e52' : '#e9b56b'}" stroke-width="${oblique ? 2 : 3}" stroke-linejoin="round"><title>OSM 道路 ${feature.id}${feature.properties.bridge ? ' · 桥' : ''}</title></polyline>`;
     } else if (category === 'building' && feature.geometry.type === 'Polygon') {

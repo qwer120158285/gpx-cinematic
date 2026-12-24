@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { makeReconstructedTower } from './reconstructed-tower';
 import { haixinshaFeatures } from './haixinsha-data.js';
 import { projectCoordinate, detailAtDistance } from './scene-policy.js';
+import { haixinshaSceneFeaturePlan } from './haixinsha-scene-plan.js';
 import { facadeFloorHeight, facadeStyleIndex, makeBuildingMaterials, metreWallUV } from './building-materials';
 
 export const reconstructedScene = new THREE.Scene();
@@ -51,22 +52,21 @@ function insidePolygon(x: number, z: number, points: number[][]) {
 }
 export let roads = 0;
 for (const feature of haixinshaFeatures) {
+  const sceneFeaturePlan = haixinshaSceneFeaturePlan(feature);
   const polygonRings: number[][][] = feature.geometry.type === 'Polygon' ? feature.geometry.coordinates : [];
   const rawCoords: number[][] = polygonRings.length ? polygonRings[0] : feature.geometry.coordinates;
   const coords = rawCoords.map((c: number[]) => projectCoordinate(c[0], c[1]));
   const tags = feature.properties.tags;
   if ((feature.properties.category === 'green' || feature.properties.category === 'water') && feature.geometry.type === 'Polygon' && coords.length >= 4) {
-    const shape = new THREE.Shape(coords.map(([x,z]: number[]) => new THREE.Vector2(x, -z)));
-    for (const hole of polygonRings.slice(1)) shape.holes.push(new THREE.Path(hole.map(([lon,lat]) => {
-      const [x,z] = projectCoordinate(lon, lat); return new THREE.Vector2(x, -z);
-    })));
+    const shape = new THREE.Shape(sceneFeaturePlan.rings[0].map(([x,z]: number[]) => new THREE.Vector2(x, -z)));
+    for (const hole of sceneFeaturePlan.rings.slice(1)) shape.holes.push(new THREE.Path(hole.map(([x,z]: number[]) => new THREE.Vector2(x, -z))));
     const geo = new THREE.ShapeGeometry(shape);
     geo.rotateX(-Math.PI / 2);
     const islet = tags.place === 'islet';
     const mesh = new THREE.Mesh(geo, feature.properties.category === 'water' ? waterMaterial : islet ? isletMaterial : greenMaterial);
     if (islet) {
       mesh.name = `OSM place=islet ${tags.name || feature.id} · mapped park geometry, not surveyed shoreline`;
-      const outline = new THREE.Line(new THREE.BufferGeometry().setFromPoints(coords.map(([x,z]: number[]) => new THREE.Vector3(x, .25, z))), isletOutlineMaterial);
+      const outline = new THREE.Line(new THREE.BufferGeometry().setFromPoints(sceneFeaturePlan.rings[0].map(([x,z]: number[]) => new THREE.Vector3(x, .25, z))), isletOutlineMaterial);
       outline.name = `OSM place=islet outline ${feature.id}`;
       scene.add(outline);
       const labelCanvas = document.createElement('canvas');

@@ -36,10 +36,29 @@ test('user visible map renderer draws and labels the OSM mapped islet distinctly
   assert.match(svg, /data-feature-id="way\/29167398"/);
   assert.match(svg, /OSM place=islet · 海心沙亚运公园 · 地图标注的岛屿\/公园范围/);
   assert.match(svg, /海心沙亚运公园 · 地图标注岛屿/);
-  assert.notEqual(svg.match(/data-feature-id="way\/29167398" points="([^"]+)/)[1], oblique.match(/data-feature-id="way\/29167398" points="([^"]+)/)[1]);
-  assert.match(svg, /waterway line/);
+  assert.notEqual(svg.match(/data-feature-id="way\/29167398" d="([^"]+)/)[1], oblique.match(/data-feature-id="way\/29167398" d="([^"]+)/)[1]);
+  assert.match(svg, /OSM 水道线 way\//);
   assert.match(svg, /OSM 道路 way\//);
   assert.match(svg, /OSM 建筑 way\//);
+  const featureWithLagoon = { type: 'Feature', id: 'test/hole', geometry: { type: 'Polygon', coordinates: [
+    [[113.315, 23.102], [113.316, 23.102], [113.316, 23.103], [113.315, 23.102]],
+    [[113.3152, 23.1022], [113.3154, 23.1022], [113.3153, 23.1024], [113.3152, 23.1022]]
+  ] }, properties: { category: 'water', tags: {} } };
+  const lagoonSvg = renderHaixinshaMap([featureWithLagoon], haixinshaData.bounds);
+  assert.match(lagoonSvg, /<path data-feature-id="test\/hole"[^>]*fill-rule="evenodd"/);
+  assert.equal((lagoonSvg.match(/M [^Z]+Z/g) || []).length, 2);
+});
+
+test('3D scene render plan projects and outlines the mapped islet polygon', async () => {
+  const { haixinshaSceneFeaturePlan } = await import('../src/haixinsha-scene-plan.js');
+  const feature = haixinshaData.features.find(f => f.id === 'way/29167398');
+  const plan = haixinshaSceneFeaturePlan(feature);
+  assert.equal(plan.id, 'way/29167398');
+  assert.equal(plan.kind, 'polygon');
+  assert.equal(plan.category, 'green');
+  assert.equal(plan.outline, 'place=islet');
+  assert.deepEqual(plan.rings[0][0], [-195.42297398976368, -181.59631600035866]);
+  assert.ok(plan.rings[0].length > 20);
 });
 
 test('map and 3D preview inputs share the OSM snapshot and geographic origin', () => {
