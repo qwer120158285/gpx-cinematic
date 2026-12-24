@@ -8,8 +8,8 @@ test('detail decreases with distance from camera in metres', () => {
   assert.equal(detailAtDistance(1200), 'far');
 });
 test('geographic coordinates use a common metre origin with north toward negative z', () => {
-  assert.deepEqual(projectCoordinate(113.3245, 23.1065), [0, 0]);
-  const [x,z] = projectCoordinate(113.3245, 23.1075);
+  assert.deepEqual(projectCoordinate(113.3265, 23.112), [0, 0]);
+  const [x,z] = projectCoordinate(113.3265, 23.113);
   assert.equal(x, 0);
   assert.ok(z < -110 && z > -112);
 });

@@ -150,6 +150,46 @@ Reports made before the facade update lack the `facades-v1` scene revision and
 cannot be compared directly with new reports. Repeat the benchmark after this
 update to measure the added materials and geometry.
 
+### Haixinsha local OSM coverage experiment
+
+The Haixinsha map and 3D camera preview both load `data/haixinsha.json`. Its
+WGS84 bounds are 113.315–113.338°E, 23.102–23.122°N; both previews project those
+coordinates with the same local origin (113.3265°E, 23.112°N). The tower uses
+its existing approximate position in that same projection. The OSM feature
+counts are 4,882 highway ways, 303 building ways or multipolygon relations, 36
+water/waterway ways or relations, 87 park/green ways or relations, and 512
+bridge-tagged highway ways. Bridge counts overlap road counts.
+
+`data/haixinsha-overpass.osm` is the raw Overpass XML snapshot. Its metadata
+records the database state timestamp; the response note identifies OSM and
+ODbL. It was acquired from the Overpass API with this query:
+
+```text
+[out:xml][timeout:60];(way(23.102,113.315,23.122,113.338);relation(23.102,113.315,23.122,113.338););(._;>;);out body;
+```
+
+Run `python scripts/export-haixinsha.py` to regenerate the compact GeoJSON.
+The exporter keeps mapped tags and IDs, assembles multipolygon outer/inner
+rings, and retains OSM source/licence on each feature. OSM content is ©
+OpenStreetMap contributors, licensed under ODbL 1.0. Keep attribution with
+redistributions and review ODbL obligations for derived databases.
+
+The snapshot includes Haixinsha's mapped park/islet outline, Pearl River
+waterway lines, tagged water polygons, green areas, roads, bridge roads and
+buildings. It contains no `natural=coastline` ways (shoreline count 0). A waterway centerline is not
+a water-surface boundary, so the previews do not fill a fabricated Pearl River
+surface or invent a shoreline. Untagged building heights are shown with an
+explicit illustrative fallback and bridge deck elevation is unmeasured. The
+downloaded report lists those gaps and leaves manual geometry and effort
+unmeasured.
+
+Supplementary sources surveyed but not used: [Tianditu Guangzhou](https://guangdong.tianditu.gov.cn/guangzhou/)
+offers vector, imagery and water-system services, but its page requires
+developer authorization and no offline redistribution terms were verified;
+[Guangzhou Public Data Open Platform](https://data.gz.gov.cn/) applies
+dataset-specific terms, and no applicable Haixinsha geometry dataset and terms
+were confirmed. No other source geometry or manual tracing is included.
+
 The protocol uses 1280 × 720, pixel ratio 1, 30 warm-up frames and 300 timed
 frames per scene. Both use the same orbit camera and Three.js renderer settings.
 M0 uses the original tower and grid. The reconstruction uses the shared

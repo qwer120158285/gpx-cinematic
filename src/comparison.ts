@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { streetReport } from './street-report.js';
+import { haixinshaReport, haixinshaOrigin } from './haixinsha-data.js';
 import { reconstructedScene as scene, buildings, roads, updateSceneDetail } from './reconstructed-scene';
 import { saveJson } from './downloads';
 import { detailThresholdsM, comparisonReport } from './scene-policy.js';
@@ -8,7 +8,7 @@ import { detailNames } from './ui-zh';
 const presets = {
   ground: { position: [150, 3, 240], target: [0, 100, 0], label: '地面' },
   street: { position: [70, 2.2, 70], target: [40, 12, 20], label: '街道近景' },
-  aerial: { position: [850, 900, 850], target: [0, 80, 0], label: '鸟瞰' }
+  aerial: { position: [0, 2600, 800], target: [0, 0, 0], label: '鸟瞰' }
 };
 type View = keyof typeof presets;
 const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.5, 4500);
@@ -29,13 +29,13 @@ function draw() {
   camera.position.fromArray(preset.position); camera.lookAt(new THREE.Vector3().fromArray(preset.target));
   const {counts, towerDetail} = updateSceneDetail(camera.position);
   report = {
-    ...comparisonReport(view.value, counts, towerDetail, {streets: streetReport(), tower: 'See tower evidence and photo review above'}, null), camera: preset, units: 'metres', origin: [113.3245, 23.1065],
+    ...comparisonReport(view.value, counts, towerDetail, {streets: haixinshaReport(), tower: 'See tower evidence and photo review above'}, null), camera: preset, units: 'metres', origin: haixinshaOrigin,
     detail: {tower: towerDetail, buildings: counts, thresholdsM: detailThresholdsM,
       strategy: 'Near buildings show edges; mid and far buildings retain footprints and estimated heights. Far tower uses a simplified silhouette.'},
-    evidence: {streets: streetReport(), tower: 'See tower evidence and photo review above'},
+    evidence: {streets: haixinshaReport(), tower: 'See tower evidence and photo review above'},
     limitations: ['Tower origin is approximate. OSM ways may extend beyond sample bounds.',
-      'Road widths, ground elevation and building heights without height tags are estimates. Bridges are displayed at ground level.',
-      'Facade textures and rooftop equipment are illustrative, not surveyed. No independent survey, race matching or measured visual acceptance.'],
+      'Coastline geometry and a continuous Pearl River water surface are missing; waterway centerlines are shown as lines only.',
+      'Road widths, bridge deck elevation and building heights without height tags are estimates. Facade textures are illustrative, not surveyed.'],
     scene: {buildings: buildings.length, roads}, reviews
   };
   status.textContent = `${preset.label} · 广州塔${detailNames[towerDetail]} · 建筑近景 ${counts.near} / 中景 ${counts.mid} / 远景 ${counts.far}`;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { makeReconstructedTower } from './reconstructed-tower';
-import { streetFeatures, buildingHeight } from './street-report.js';
+import { haixinshaFeatures as streetFeatures } from './haixinsha-data.js';
 import { projectCoordinate, detailAtDistance } from './scene-policy.js';
 import { facadeFloorHeight, facadeStyleIndex, makeBuildingMaterials, metreWallUV } from './building-materials';
 
@@ -11,21 +11,6 @@ scene.fog = new THREE.Fog(0xabc7d6, 1600, 3400);
 scene.add(new THREE.HemisphereLight(0xd7eaff, 0x59605a, 2.1));
 const sun = new THREE.DirectionalLight(0xffe2b5, 2.5);
 sun.position.set(500, 900, 350); scene.add(sun);
-const groundCanvas = document.createElement('canvas');
-groundCanvas.width = groundCanvas.height = 128;
-const groundContext = groundCanvas.getContext('2d')!;
-groundContext.fillStyle = '#929389'; groundContext.fillRect(0, 0, 128, 128);
-groundContext.strokeStyle = '#85877e'; groundContext.lineWidth = 1;
-for (let i = 0; i <= 128; i += 16) {
-  groundContext.beginPath(); groundContext.moveTo(i, 0); groundContext.lineTo(i, 128); groundContext.stroke();
-  groundContext.beginPath(); groundContext.moveTo(0, i); groundContext.lineTo(128, i); groundContext.stroke();
-}
-const groundTexture = new THREE.CanvasTexture(groundCanvas);
-groundTexture.colorSpace = THREE.SRGBColorSpace;
-groundTexture.wrapS = groundTexture.wrapT = THREE.RepeatWrapping;
-groundTexture.repeat.set(1000, 1000); groundTexture.anisotropy = 4;
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.MeshStandardMaterial({map: groundTexture, roughness: .95}));
-ground.rotation.x = -Math.PI / 2; scene.add(ground);
 const detailedTower = makeReconstructedTower(true);
 const simplifiedTower = new THREE.Group();
 const steel = new THREE.MeshStandardMaterial({color: 0x9cabb2, metalness: .45, roughness: .45});
@@ -38,6 +23,9 @@ for (let i = 0; i <= 24; i++) {
 simplifiedTower.add(new THREE.Mesh(new THREE.LatheGeometry(points, 16), steel));
 const mast = new THREE.Mesh(new THREE.CylinderGeometry(.6, 4.5, 146, 6), steel);
 mast.position.y = 527; simplifiedTower.add(mast);
+const towerCoordinate = projectCoordinate(113.3245, 23.1065);
+detailedTower.position.set(towerCoordinate[0], 0, towerCoordinate[1]);
+simplifiedTower.position.copy(detailedTower.position);
 scene.add(detailedTower, simplifiedTower);
 export const buildings: { mesh: THREE.Mesh; edges: THREE.LineSegments; center: THREE.Vector3; ledges?: THREE.InstancedMesh }[] = [];
 const buildingMaterials = makeBuildingMaterials();
@@ -47,6 +35,9 @@ const pavementMaterial = new THREE.MeshStandardMaterial({color: 0xa6a499, roughn
 const ledgeGeometry = new THREE.BoxGeometry(1, 1, 1);
 const ledgeMaterial = new THREE.MeshStandardMaterial({color: 0xa59c8b, roughness: .85});
 const markingMaterial = new THREE.LineBasicMaterial({color: 0xc4b994, transparent: true, opacity: .8});
+const waterMaterial = new THREE.MeshStandardMaterial({color: 0x287391, roughness: .48, metalness: .08, side: THREE.DoubleSide, transparent: true, opacity: .88});
+const greenMaterial = new THREE.MeshStandardMaterial({color: 0x46764e, roughness: .95, side: THREE.DoubleSide});
+const waterwayMaterial = new THREE.LineBasicMaterial({color: 0x66c4df});
 const roofDetails: THREE.Matrix4[] = [];
 function insidePolygon(x: number, z: number, points: number[][]) {
   let inside = false;
@@ -58,20 +49,39 @@ function insidePolygon(x: number, z: number, points: number[][]) {
 }
 export let roads = 0;
 for (const feature of streetFeatures) {
-  const coords = feature.coords.map((c: number[]) => projectCoordinate(c[0], c[1]));
-  if (feature.kind === 'building' && coords.length >= 4) {
+  const polygonRings: number[][][] = feature.geometry.type === 'Polygon' ? feature.geometry.coordinates : [];
+  const rawCoords: number[][] = polygonRings.length ? polygonRings[0] : feature.geometry.coordinates;
+  const coords = rawCoords.map((c: number[]) => projectCoordinate(c[0], c[1]));
+  const tags = feature.properties.tags;
+  if ((feature.properties.category === 'green' || feature.properties.category === 'water') && feature.geometry.type === 'Polygon' && coords.length >= 4) {
     const shape = new THREE.Shape(coords.map(([x,z]: number[]) => new THREE.Vector2(x, -z)));
-    const height = buildingHeight(feature);
+    for (const hole of polygonRings.slice(1)) shape.holes.push(new THREE.Path(hole.map(([lon,lat]) => {
+      const [x,z] = projectCoordinate(lon, lat); return new THREE.Vector2(x, -z);
+    })));
+    const geo = new THREE.ShapeGeometry(shape);
+    geo.rotateX(-Math.PI / 2);
+    scene.add(new THREE.Mesh(geo, feature.properties.category === 'water' ? waterMaterial : greenMaterial));
+  } else if (feature.properties.category === 'water' && feature.geometry.type === 'LineString' && coords.length >= 2) {
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(coords.map(([x,z]: number[]) => new THREE.Vector3(x, .15, z)));
+    scene.add(new THREE.Line(lineGeo, waterwayMaterial));
+  } else if (feature.properties.category === 'building' && coords.length >= 4) {
+    const shape = new THREE.Shape(coords.map(([x,z]: number[]) => new THREE.Vector2(x, -z)));
+    for (const hole of polygonRings.slice(1)) shape.holes.push(new THREE.Path(hole.map(([lon,lat]) => {
+      const [x,z] = projectCoordinate(lon, lat); return new THREE.Vector2(x, -z);
+    })));
+    const rawHeight = tags.height;
+    const levels = Number(tags['building:levels']);
+    const height = Number(rawHeight) > 0 ? Number(rawHeight) : levels > 0 ? levels * 3 : 9;
     const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, UVGenerator: metreWallUV });
     geo.rotateX(-Math.PI / 2);
-    const styleIndex = facadeStyleIndex(feature.id, feature.tags.building);
+    const styleIndex = facadeStyleIndex(feature.id, tags.building);
     const style = buildingMaterials[styleIndex];
     const mesh = new THREE.Mesh(geo, [style.roof, style.facade]);
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 35), edgeMaterial);
     geo.computeBoundingSphere();
     const center = geo.boundingSphere!.center.clone();
     let ledges: THREE.InstancedMesh | undefined;
-    if (feature.tags.building === 'apartments' || feature.tags.building === 'residential') {
+    if (tags.building === 'apartments' || tags.building === 'residential') {
       const ring = coords.slice(0, -1), matrices: THREE.Matrix4[] = [];
       let area = 0;
       for (let i = 0; i < ring.length; i++) {
@@ -106,7 +116,7 @@ for (const feature of streetFeatures) {
       const transform = new THREE.Matrix4().makeScale(3.6, 1.6, 2.6);
       transform.setPosition(cx, height + .8, cz); roofDetails.push(transform);
     }
-  } else if (feature.kind === 'road') {
+  } else if (feature.properties.category === 'road') {
     const vertices: number[] = [], pavement: number[] = [], markings: number[] = [];
     function ribbon(target: number[], ax: number, az: number, bx: number, bz: number, w: number, y: number) {
       const len = Math.hypot(bx - ax, bz - az);
@@ -119,10 +129,10 @@ for (const feature of streetFeatures) {
       const [ax,az] = coords[i-1], [bx,bz] = coords[i];
       const len = Math.hypot(bx-ax, bz-az);
       if (!len) continue;
-      const w = feature.tags.highway === 'footway' ? 1.2 : 3;
+      const w = tags.highway === 'footway' ? 1.2 : 3;
       ribbon(pavement, ax, az, bx, bz, w + 1.4, .04);
       ribbon(vertices, ax, az, bx, bz, w, .10);
-      if (feature.tags.highway !== 'footway') {
+      if (tags.highway !== 'footway') {
         for (let d = 0; d + 2 < len; d += 8) {
           const t = d / len, u = (d + 2) / len;
           markings.push(ax+(bx-ax)*t,.16,az+(bz-az)*t, ax+(bx-ax)*u,.16,az+(bz-az)*u);

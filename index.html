@@ -121,15 +121,15 @@
 </section>
       <section class="results" id="streets">
   <p class="eyebrow">OSM 街区重建</p>
-  <h2>广州塔南侧 OSM 街区</h2>
-  <p class="hint">广州塔附近的地理样本。该范围尚未与比赛路线匹配，部分要素可能超出请求边界。</p>
+  <h2>海心沙、连接桥与广州塔 OSM 局部数据</h2>
+  <p class="hint">覆盖海心沙、连接桥、广州塔及周边街区。平面和斜视图共享同一 WGS84 快照。范围为 113.315–113.338°E、23.102–23.122°N。</p>
   <label for="street-view">街区视角</label>
   <select id="street-view"><option value="plan">平面</option><option value="oblique">斜视</option></select>
   <label><input type="checkbox" id="street-course" checked> 显示范围内的 GPX 样本点</label><p>GPX 点之间为直线连接，道路匹配尚未核实。</p>
-  <svg id="street-map" viewBox="0 0 800 480" role="img" aria-label="OSM 道路与建筑轮廓"></svg>
-  <p class="hint">琥珀色为道路，宽度为估算。蓝色为估算建筑高度，绿色为 OSM 标注高度。高度按层数 × 3 米估算，缺失时取 9 米。</p>
+  <svg id="street-map" viewBox="0 0 800 480" role="img" aria-label="海心沙 OSM 水域、绿地、道路、桥与建筑地图"></svg>
+  <p class="hint">蓝色多边形为 OSM 水域，蓝色线为水道中心线；绿色为 OSM 公园/绿地；橙线为桥道路。OSM 没有海岸线几何，河道线不代表水面边界。建筑无高度时 3D 高度为示意估值。</p>
   <p id="street-summary" class="hint"></p>
-  <p class="hint">高度覆盖率为有数值高度标注的建筑要素数占比。缺少独立参考数据时，道路完整性未知。<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 贡献者 · ODbL</a></p>
+  <p class="hint">地图与 3D 使用同一 OSM 导出及米制原点。OSM 快照、查询说明、许可和缺口随报告导出。<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 贡献者 · ODbL</a></p>
   <label for="street-notes">人工修正与发现</label>
   <textarea id="street-notes" rows="3" placeholder="记录道路走向、建筑轮廓与高度修正"></textarea>
   <label for="street-effort">核查耗时（分钟，测量后填写）</label>
@@ -137,13 +137,13 @@
   <button id="street-download" class="secondary">下载街区报告</button>
 </section>
 <section class="results" id="comparison">
-  <div class="section-heading"><span class="eyebrow">场景对照</span><h2>广州塔与街区 · 地面与鸟瞰镜头</h2></div>
+  <div class="section-heading"><span class="eyebrow">场景对照</span><h2>海心沙与广州塔 · 地面与鸟瞰镜头</h2></div>
   <p class="hint">地面、街道近景与鸟瞰共用米制场景。立面纹理、屋顶设备和道路标线为程序化示意。</p>
   <label for="comparison-view">镜头</label>
   <select id="comparison-view"><option value="ground">地面</option><option value="street">街道近景</option><option value="aerial">鸟瞰</option></select>
   <div id="comparison-viewport" style="margin-top:14px; width:100%; min-height:180px"></div>
   <p id="comparison-status" class="hint"></p>
-  <p class="hint">近景显示建筑边缘，中远景保留建筑轮廓体块。远处广州塔使用简化轮廓。地面、道路宽度和桥面高度仍需核实。© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者</a>。</p>
+  <p class="hint">3D 场景与上方地图共享 OSM 范围、要素与地理原点。没有生成缺失的海岸线或水面边界；水道按中心线显示。建筑高度、道路宽度及桥面高程仍待核实。© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 贡献者 · ODbL</a>。</p>
   <label for="comparison-acceptance">镜头验收</label><select id="comparison-acceptance"><option value="pending">待验收</option><option value="accepted">通过</option><option value="changes requested">需要修改</option></select><label for="comparison-minutes">核查耗时（分钟）</label><input id="comparison-minutes" type="number" min="0" />
 <label for="comparison-notes">镜头验收、人工修正与缺口</label>
   <textarea id="comparison-notes" rows="4" placeholder="记录地面与鸟瞰观察、来源和修正耗时"></textarea>
