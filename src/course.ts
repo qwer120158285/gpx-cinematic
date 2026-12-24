@@ -4,6 +4,7 @@ import sample from '../data/guangzhou-reti-sports.gpx?raw';
 import { analyzeGpx, selectRange } from './gpx';
 import { renderElevation, sampleElevationReport } from './elevation-view';
 import type { GpxReport } from './gpx';
+import { describeError } from './ui-zh';
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const start = el<HTMLInputElement>('range-start');
@@ -22,8 +23,8 @@ function render(): void {
   const metrics = el('course-metrics');
   metrics.replaceChildren();
   for (const [label, value] of [
-    ['Track points', String(p.length)], ['Straight-line distance', km(report.totalDistanceM)],
-    ['Median spacing', meters(report.spacing.medianM)], ['Maximum spacing', meters(report.spacing.maxM)]
+    ['轨迹点数', String(p.length)], ['直线累计距离', km(report.totalDistanceM)],
+    ['点间距中位数', meters(report.spacing.medianM)], ['最大点间距', meters(report.spacing.maxM)]
   ]) {
     const card = document.createElement('article');
     const title = document.createElement('span'); title.textContent = label;
@@ -43,7 +44,7 @@ function render(): void {
   const elevations = p.flatMap(q => q.elevationM === null ? [] : [q.elevationM]);
   const low = Math.min(...elevations), high = Math.max(...elevations);
   const chartY = (e: number) => 237 - (e - low) / (high - low || 1) * 82;
-  let chart = '<text x="8" y="18" fill="#aab8c5" font-size="12">Spacing</text><text x="8" y="145" fill="#aab8c5" font-size="12">Elevation</text>';
+  let chart = '<text x="8" y="18" fill="#aab8c5" font-size="12">间距</text><text x="8" y="145" fill="#aab8c5" font-size="12">高程</text>';
   chart += `<text x="54" y="32" fill="#aab8c5" font-size="11">0–${meters(report.spacing.maxM)}</text>`;
   for (const s of report.segments) {
     const h = s.distanceM / (report.spacing.maxM || 1) * 72;
@@ -54,8 +55,11 @@ function render(): void {
   if (elevations.length) chart += `<text x="54" y="157" fill="#aab8c5" font-size="11">${low}–${high} m</text>`;
   chart += `<text x="54" y="255" fill="#aab8c5" font-size="11">0 km</text><text x="774" y="255" text-anchor="end" fill="#aab8c5" font-size="11">${km(report.totalDistanceM)}</text>`;
   document.getElementById('course-chart')!.innerHTML = chart;
-  el('course-status').textContent = filename + ' · ' + report.segments.filter(s => s.sparse).length + ' sparse connections above 500 m';
-  el('course-source').textContent = 'Source: ' + (report.source.creator || 'Unspecified') + '. ' + report.source.description + ' ' + report.source.elevationNote;
+  el('course-status').textContent = filename + ' · ' + report.segments.filter(s => s.sparse).length + ' 处连接间距超过 500 米';
+  const description = report.source.description.startsWith('Cleaned and scaled course elevation profile for Guangzhou Marathon')
+    ? '广州马拉松赛道高程曲线已清理并缩放，由 RetiSports 提供'
+    : report.source.description;
+  el('course-source').textContent = '来源：' + (report.source.creator || '未注明') + '。' + (description ? description.replace(/[。.]$/, '') + '。' : '') + '高程采用 GPX 原始值，未做地形修正或平滑。';
   start.max = end.max = String(p.length);
   applyPreset();
 }
@@ -79,11 +83,11 @@ function updateSelection(): void {
       const index = Number(line.dataset.from);
       line.classList.toggle('selected-segment', index >= selection.startIndex && index < selection.endIndex);
     }
-    el('range-summary').textContent = `Points ${start.value}–${end.value} · ${km(selection.distanceM)} · ${selection.pointCount} points · maximum spacing ${meters(selection.maxSpacingM)}. ` + selection.basis;
+    el('range-summary').textContent = `点位 ${start.value}–${end.value} · ${km(selection.distanceM)} · ${selection.pointCount} 个点 · 最大间距 ${meters(selection.maxSpacingM)} · ${selection.sparseCount} 处稀疏连接。请结合间距和高程选择路段。`;
     download.disabled = false;
   } catch (error) {
     selection = null; download.disabled = true;
-    el('range-summary').textContent = error instanceof Error ? error.message : String(error);
+    el('range-summary').textContent = describeError(error);
   }
 }
 preset.addEventListener('change', applyPreset);
@@ -95,7 +99,7 @@ el<HTMLInputElement>('gpx-file').addEventListener('change', async event => {
     const next = analyzeGpx(await file.text());
     report = next; filename = file.name; preset.value = 'gap'; render();
   } catch (error) {
-    el('course-status').textContent = 'Import failed: ' + (error instanceof Error ? error.message : String(error));
+    el('course-status').textContent = '导入失败：' + describeError(error);
   }
 });
 el('reset-course').addEventListener('click', () => {

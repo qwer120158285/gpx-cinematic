@@ -1,5 +1,6 @@
 import { saveJson } from './downloads';
 import { reconstructedScene, updateSceneDetail } from './reconstructed-scene';
+import { describeError, formatMachineResults, formatOfflineResult, reviewNames } from './ui-zh';
 import * as THREE from "three";
 import "./style.css";
 import { makeReconstructedTower } from "./reconstructed-tower";
@@ -204,10 +205,10 @@ async function runBenchmark(): Promise<void> {
   lastReport = null;
   const profile = PROFILES[profileSelect.value as ProfileId];
   $("resolution").textContent = `${profile.width} × ${profile.height}`;
-  $("status").textContent = "Building scene…";
+  $("status").textContent = "正在构建场景…";
   $("progress").textContent = `0 / ${FRAME_COUNT}`;
   $("progress-bar").style.width = "0%";
-  $("result-note").textContent = "Benchmark running. Avoid switching tabs or interacting with the machine.";
+  $("result-note").textContent = "测试运行中，请避免切换标签页或操作本机。";
 
   if (activeRenderer) { activeRenderer.dispose(); activeRenderer = null; }
   const { scene, camera, renderer } = makeScene(profile);
@@ -218,13 +219,13 @@ async function runBenchmark(): Promise<void> {
   let peakMemory = memoryMb() ?? 0;
 
   try {
-    $("status").textContent = `Warming up · ${WARMUP_FRAMES} frames`;
+    $("status").textContent = `正在预热 · ${WARMUP_FRAMES} 帧`;
     for (let i = 0; i < WARMUP_FRAMES; i++) {
       placeCamera(camera, i, profile.cinematic);
       renderer.render(scene, camera);
       gl.finish();
     }
-    $("status").textContent = "Measuring…";
+    $("status").textContent = "正在测量…";
     const totalStart = performance.now();
     for (let frame = 0; frame < FRAME_COUNT; frame++) {
       const start = performance.now();
@@ -283,14 +284,14 @@ async function runBenchmark(): Promise<void> {
     $("fps").textContent = (1000 / average).toFixed(2);
     $("total").textContent = `${(totalRenderMs / 1000).toFixed(2)} s`;
     $("gpu").textContent = gpu;
-    $("memory").textContent = peakMemory ? `${peakMemory.toFixed(1)} MB` : "Unavailable";
+    $("memory").textContent = peakMemory ? `${peakMemory.toFixed(1)} MB` : "不可用";
     $("calls").textContent = String(info.render.calls);
     $("triangles").textContent = info.render.triangles.toLocaleString();
     $("range").textContent = `${fmt(Math.min(...timings))} – ${fmt(Math.max(...timings))}`;
-    $("status").textContent = "Complete";
+    $("status").textContent = "测试完成";
     $("result-note").textContent = average <= 1000 / FPS
-      ? "Average frame time is within the 33.33 ms target. This does not by itself prove a stable 30-fps video pipeline."
-      : "Average frame time exceeds 33.33 ms. The measured render path is below the 30-fps target on this run.";
+      ? "平均帧耗时在 33.33 毫秒目标内，视频流水线的稳定性仍需单独验证。"
+      : "平均帧耗时超过 33.33 毫秒，本次渲染未达到 30 帧/秒目标。";
     downloadButton.disabled = false;
     // Save a still preview of the final camera frame.
     renderer.domElement.toBlob(blob => {
@@ -301,8 +302,8 @@ async function runBenchmark(): Promise<void> {
       URL.revokeObjectURL(url);
     }, "image/png");
   } catch (error) {
-    $("status").textContent = "Failed";
-    $("result-note").textContent = error instanceof Error ? error.message : String(error);
+    $("status").textContent = "测试失败";
+    $("result-note").textContent = describeError(error);
   } finally {
     runButton.disabled = false;
   }
@@ -353,7 +354,7 @@ function reviewRecord() {
 const reviews: ReturnType<typeof reviewRecord>[] = [];
 $("save-review").addEventListener("click", () => {
   reviews.push(reviewRecord());
-  $("review-result").textContent = JSON.stringify(reviews, null, 2);
+  $("review-result").textContent = reviews.map(r => `${previewViews.find(v => v.id === r.view)?.label ?? r.view} · ${reviewNames[r.status]} · ${r.notes || '无备注'}`).join('\n');
   saveJson({ towerEvidence, reviews }, "guangzhou-tower-review.json");
 });
 viewSelect.addEventListener("change", showPreview);
@@ -369,8 +370,8 @@ let imported: PairedReport[] = [];
 function displayPairs() {
   try {
     const result = compareReports(imported);
-    $("fixed-result").textContent = JSON.stringify(result, null, 2);
-  } catch (error) { $("fixed-result").textContent = String(error); }
+    $("fixed-result").textContent = formatMachineResults(result);
+  } catch (error) { $("fixed-result").textContent = describeError(error); }
 }
 $("fixed-run").addEventListener("click", async () => {
   const button = $("fixed-run") as HTMLButtonElement;
@@ -381,12 +382,12 @@ $("fixed-run").addEventListener("click", async () => {
   const config = { width: profile.width, height: profile.height, profile: profile.id,
     highQuality: profile.highQuality, shadows: profile.shadows, cinematic: profile.cinematic,
     frames: FRAME_COUNT, warmup: WARMUP_FRAMES, camera: 'orbit-v1', pixelRatio: 1,
-    threeRevision: THREE.REVISION, timing: 'camera-render-finish' };
+    threeRevision: THREE.REVISION, sceneRevision: 'facades-v1', timing: 'camera-render-finish' };
   const scenes: PairedReport['scenes'] = {};
   try {
     if (activeRenderer) { activeRenderer.dispose(); activeRenderer.forceContextLoss(); activeRenderer = null; }
     for (const key of ['m0', 'reconstructed']) {
-      $("fixed-result").textContent = 'Measuring ' + key;
+      $("fixed-result").textContent = '正在测量 ' + (key === 'm0' ? 'M0 粗模' : '重建场景');
       const {scene, camera, renderer} = makeScene(profile, true);
       activeRenderer = renderer;
       const measuredScene = key === 'm0' ? scene : reconstructedScene;
@@ -420,8 +421,8 @@ $("fixed-run").addEventListener("click", async () => {
     }
     paired = { timestamp: new Date().toISOString(), protocol: 'fixed-v1', machine: ($('machine-label') as HTMLInputElement).value || 'Local run', config, scenes };
     download.disabled = false;
-    $("fixed-result").textContent = JSON.stringify(compareReports([paired]), null, 2);
-  } catch (error) { $("fixed-result").textContent = String(error); }
+    $("fixed-result").textContent = formatMachineResults(compareReports([paired]));
+  } catch (error) { $("fixed-result").textContent = describeError(error); }
   finally { button.disabled = false; runButton.disabled = false; viewSelect.disabled = false; showPreview(); }
 });
 $("fixed-download").addEventListener("click", () => { if (paired) saveJson(paired, 'fixed-camera-report.json'); });
@@ -430,7 +431,7 @@ $("fixed-import").addEventListener("change", async event => {
     const files = Array.from((event.target as HTMLInputElement).files ?? []);
     const next = await Promise.all(files.map(async file => JSON.parse(await file.text()) as PairedReport));
     compareReports(next); imported = next; displayPairs();
-  } catch (error) { $("fixed-result").textContent = String(error); }
+  } catch (error) { $("fixed-result").textContent = describeError(error); }
 });
 
 
@@ -455,7 +456,7 @@ $('offline-run').addEventListener('click', async () => {
   offlineVideo = null; offlineReport = null;
   const result = $('offline-result');
   try {
-    result.textContent = 'Running short experiment…';
+    result.textContent = '正在运行短片实验…';
     if (activeRenderer) { activeRenderer.dispose(); activeRenderer.forceContextLoss(); activeRenderer = null; }
     const {scene, camera, renderer} = makeScene(PROFILES.A, true);
     activeRenderer = renderer;
@@ -463,9 +464,9 @@ $('offline-run').addEventListener('click', async () => {
     const draw = (i: number) => { placeCamera(camera, i, false); updateSceneDetail(camera.position); renderer.render(reconstructedScene, camera); };
     draw(0); gl.finish();
     const {video, report} = await runOffline(gl, draw, {renderer:rendererName(gl), userAgent:navigator.userAgent, platform:navigator.platform});
-    result.textContent = JSON.stringify(report, null, 2);
+    result.textContent = formatOfflineResult(report);
     offlineVideo = video; offlineReport = report;
     offlineVideoButton.disabled = false; offlineReportButton.disabled = false;
-  } catch (e) { result.textContent = String(e); }
+  } catch (e) { result.textContent = describeError(e); }
   finally { button.disabled = false; runButton.disabled = false; showPreview(); }
 });

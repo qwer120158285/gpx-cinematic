@@ -116,7 +116,7 @@ Manual work remains unmeasured. Check road alignment, access, widths and buildin
 ### Ground and aerial scene comparison
 
 The scene comparison uses a shared local metre coordinate system centred on the
-approximate tower location (113.3245° E, 23.1065° N). Select Ground or Aerial
+approximate tower location (113.3245° E, 23.1065° N). Select Ground, Street detail or Aerial
 in the Scene comparison section. Ground crops the tower to show the street-level
 context. Aerial shows the broader arrangement. The OSM sample is not matched to
 the race route.
@@ -125,6 +125,12 @@ Distance is measured from the camera to each building centre. Within 100 m,
 building edges are shown. From 100 to 700 m, footprint volumes remain visible.
 Beyond 700 m, volumes retain their footprint and the tower uses a simplified
 silhouette. The detailed tower uses the existing reconstructed lattice.
+
+Daylight facade textures use shared procedural patterns at metre scale. Building
+types influence the selection of concrete, stone and glazed finishes. Roof
+equipment, paving and road markings are illustrative. They do not represent
+surveyed facade materials or verified building equipment. The Street detail
+camera provides a closer view of these materials.
 
 Record acceptance, notes and review minutes for each camera and download the
 comparison JSON. Reviews begin pending and effort is unknown until entered.
@@ -139,6 +145,10 @@ label, run both scenes and download the paired JSON. Repeat at least twice on
 each machine with the same label for that machine. Import all reports together
 to compare runs by machine. Mismatched protocol or configuration is rejected.
 Missing machines remain unmeasured.
+
+Reports made before the facade update lack the `facades-v1` scene revision and
+cannot be compared directly with new reports. Repeat the benchmark after this
+update to measure the added materials and geometry.
 
 The protocol uses 1280 × 720, pixel ratio 1, 30 warm-up frames and 300 timed
 frames per scene. Both use the same orbit camera and Three.js renderer settings.

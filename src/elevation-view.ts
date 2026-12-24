@@ -35,7 +35,7 @@ export function renderElevation(course: GpxReport) {
   const grades = result.segments.flatMap(s => s.gradePercent === null ? [] : [s.gradePercent]);
   const reviews = result.comparisons.filter(p => p.flag === 'review').length;
   document.getElementById('elevation-summary')!.textContent =
-    `Raw ascent ${result.rawAscentM.toFixed(1)} m · segment grade ${grades.length ? Math.min(...grades).toFixed(1) + ' to ' + Math.max(...grades).toFixed(1) + '%' : 'unknown'} · ${reviews} differences above 10 m. ` +
-    (result.terrainComparison.source ?? 'Terrain unavailable for this track') + '. GPX datum unknown. Raw points, no smoothing; ascent is not official.';
+    `原始累计爬升 ${result.rawAscentM.toFixed(1)} 米 · 分段坡度 ${grades.length ? Math.min(...grades).toFixed(1) + '% 至 ' + Math.max(...grades).toFixed(1) + '%' : '未知'} · ${reviews} 处高差超过 10 米。` +
+    (result.terrainComparison.source ? '地形来源：' + result.terrainComparison.source : '此轨迹暂无地形数据') + '。GPX 高程基准未知。未平滑原始点，爬升值未经官方确认。';
   return result;
 }

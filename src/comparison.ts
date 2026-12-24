@@ -3,10 +3,12 @@ import { streetReport } from './street-report.js';
 import { reconstructedScene as scene, buildings, roads, updateSceneDetail } from './reconstructed-scene';
 import { saveJson } from './downloads';
 import { detailThresholdsM, comparisonReport } from './scene-policy.js';
+import { detailNames } from './ui-zh';
 
 const presets = {
-  ground: { position: [150, 3, 240], target: [0, 100, 0], label: 'Ground' },
-  aerial: { position: [850, 900, 850], target: [0, 80, 0], label: 'Aerial' }
+  ground: { position: [150, 3, 240], target: [0, 100, 0], label: '地面' },
+  street: { position: [70, 2.2, 70], target: [40, 12, 20], label: '街道近景' },
+  aerial: { position: [850, 900, 850], target: [0, 80, 0], label: '鸟瞰' }
 };
 type View = keyof typeof presets;
 const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.5, 4500);
@@ -17,7 +19,9 @@ const notes = byId<HTMLTextAreaElement>('comparison-notes');
 const status = byId('comparison-status');
 let renderer: THREE.WebGLRenderer | undefined;
 let report: object = {};
-const reviews: Record<string, {status: string; notes: string; manualMinutes: number | null}> = {ground: {status: 'pending', notes: '', manualMinutes: null}, aerial: {status: 'pending', notes: '', manualMinutes: null}};
+const reviews: Record<string, {status: string; notes: string; manualMinutes: number | null}> = Object.fromEntries(
+  Object.keys(presets).map(key => [key, {status: 'pending', notes: '', manualMinutes: null}])
+);
 const acceptance = byId<HTMLSelectElement>('comparison-acceptance');
 const minutes = byId<HTMLInputElement>('comparison-minutes');
 function draw() {
@@ -31,10 +35,10 @@ function draw() {
     evidence: {streets: streetReport(), tower: 'See tower evidence and photo review above'},
     limitations: ['Tower origin is approximate. OSM ways may extend beyond sample bounds.',
       'Road widths, ground elevation and building heights without height tags are estimates. Bridges are displayed at ground level.',
-      'No independent survey, race matching, facade textures or measured visual acceptance.'],
+      'Facade textures and rooftop equipment are illustrative, not surveyed. No independent survey, race matching or measured visual acceptance.'],
     scene: {buildings: buildings.length, roads}, reviews
   };
-  status.textContent = preset.label + ' · tower ' + towerDetail + ' · buildings ' + counts.near + ' near / ' + counts.mid + ' mid / ' + counts.far + ' far';
+  status.textContent = `${preset.label} · 广州塔${detailNames[towerDetail]} · 建筑近景 ${counts.near} / 中景 ${counts.mid} / 远景 ${counts.far}`;
   if (renderer) {
     const width = host.clientWidth || 800;
     renderer.setSize(width, Math.round(width * 9 / 16));
@@ -42,11 +46,11 @@ function draw() {
   }
 }
 try {
-  renderer = new THREE.WebGLRenderer({antialias: true});
+  renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.replaceChildren(renderer.domElement);
 } catch {
-  host.textContent = 'WebGL unavailable. Camera and report controls remain available.';
+  host.textContent = 'WebGL 不可用，仍可操作镜头和报告控件。';
 }
 let currentView = view.value;
 function saveReview() {
