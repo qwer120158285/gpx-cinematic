@@ -152,9 +152,13 @@ update to measure the added materials and geometry.
 
 ### Haixinsha local OSM coverage experiment
 
-The Haixinsha map and 3D camera preview both load `data/haixinsha.json`. Its
-WGS84 bounds are 113.315–113.338°E, 23.102–23.122°N; both previews project those
-coordinates with the same local origin (113.3265°E, 23.112°N). The tower uses
+The Haixinsha map and 3D camera preview both load `data/haixinsha.json`. Ways
+and relations are selected when they intersect the selection bounds
+113.315–113.338°E, 23.102–23.122°N; the exporter keeps each complete source
+geometry instead of clipping it. The selected geometries' actual combined
+extent is 113.2190378–113.6106166°E, 22.7414957–23.2315822°N. Previews are
+framed to the selection bounds, so some source geometry extends outside the
+visible frame. Both previews project coordinates with the same local origin (113.3265°E, 23.112°N). The tower uses
 its existing approximate position in that same projection. The OSM feature
 counts are 4,882 highway ways, 303 building ways or multipolygon relations, 36
 water/waterway ways or relations, 87 park/green ways or relations, and 512
@@ -174,7 +178,7 @@ rings, and retains OSM source/licence on each feature. OSM content is ©
 OpenStreetMap contributors, licensed under ODbL 1.0. Keep attribution with
 redistributions and review ODbL obligations for derived databases.
 
-The snapshot includes Haixinsha's mapped park/islet outline, Pearl River
+The snapshot includes OSM `way/29167398`, tagged `place=islet`, named 海心沙亚运公园. The 2D and 3D previews distinguish and label its mapped islet/park outline; it is the mapped park geometry, not an independently surveyed shoreline. The snapshot also includes Pearl River
 waterway lines, tagged water polygons, green areas, roads, bridge roads and
 buildings. It contains no `natural=coastline` ways (shoreline count 0). A waterway centerline is not
 a water-surface boundary, so the previews do not fill a fabricated Pearl River

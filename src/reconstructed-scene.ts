@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { makeReconstructedTower } from './reconstructed-tower';
-import { haixinshaFeatures as streetFeatures } from './haixinsha-data.js';
+import { haixinshaFeatures } from './haixinsha-data.js';
 import { projectCoordinate, detailAtDistance } from './scene-policy.js';
 import { facadeFloorHeight, facadeStyleIndex, makeBuildingMaterials, metreWallUV } from './building-materials';
 
 export const reconstructedScene = new THREE.Scene();
 const scene = reconstructedScene;
 scene.background = new THREE.Color(0xabc7d6);
-scene.fog = new THREE.Fog(0xabc7d6, 1600, 3400);
+scene.fog = new THREE.Fog(0xabc7d6, 4200, 8500);
 scene.add(new THREE.HemisphereLight(0xd7eaff, 0x59605a, 2.1));
 const sun = new THREE.DirectionalLight(0xffe2b5, 2.5);
 sun.position.set(500, 900, 350); scene.add(sun);
@@ -37,6 +37,8 @@ const ledgeMaterial = new THREE.MeshStandardMaterial({color: 0xa59c8b, roughness
 const markingMaterial = new THREE.LineBasicMaterial({color: 0xc4b994, transparent: true, opacity: .8});
 const waterMaterial = new THREE.MeshStandardMaterial({color: 0x287391, roughness: .48, metalness: .08, side: THREE.DoubleSide, transparent: true, opacity: .88});
 const greenMaterial = new THREE.MeshStandardMaterial({color: 0x46764e, roughness: .95, side: THREE.DoubleSide});
+const isletMaterial = new THREE.MeshStandardMaterial({color: 0x7e8848, roughness: .95, side: THREE.DoubleSide});
+const isletOutlineMaterial = new THREE.LineBasicMaterial({color: 0xf3d36b});
 const waterwayMaterial = new THREE.LineBasicMaterial({color: 0x66c4df});
 const roofDetails: THREE.Matrix4[] = [];
 function insidePolygon(x: number, z: number, points: number[][]) {
@@ -48,7 +50,7 @@ function insidePolygon(x: number, z: number, points: number[][]) {
   return inside;
 }
 export let roads = 0;
-for (const feature of streetFeatures) {
+for (const feature of haixinshaFeatures) {
   const polygonRings: number[][][] = feature.geometry.type === 'Polygon' ? feature.geometry.coordinates : [];
   const rawCoords: number[][] = polygonRings.length ? polygonRings[0] : feature.geometry.coordinates;
   const coords = rawCoords.map((c: number[]) => projectCoordinate(c[0], c[1]));
@@ -60,7 +62,27 @@ for (const feature of streetFeatures) {
     })));
     const geo = new THREE.ShapeGeometry(shape);
     geo.rotateX(-Math.PI / 2);
-    scene.add(new THREE.Mesh(geo, feature.properties.category === 'water' ? waterMaterial : greenMaterial));
+    const islet = tags.place === 'islet';
+    const mesh = new THREE.Mesh(geo, feature.properties.category === 'water' ? waterMaterial : islet ? isletMaterial : greenMaterial);
+    if (islet) {
+      mesh.name = `OSM place=islet ${tags.name || feature.id} · mapped park geometry, not surveyed shoreline`;
+      const outline = new THREE.Line(new THREE.BufferGeometry().setFromPoints(coords.map(([x,z]: number[]) => new THREE.Vector3(x, .25, z))), isletOutlineMaterial);
+      outline.name = `OSM place=islet outline ${feature.id}`;
+      scene.add(outline);
+      const labelCanvas = document.createElement('canvas');
+      labelCanvas.width = 1024; labelCanvas.height = 128;
+      const labelContext = labelCanvas.getContext('2d')!;
+      labelContext.font = 'bold 54px sans-serif'; labelContext.textAlign = 'center'; labelContext.textBaseline = 'middle';
+      labelContext.fillStyle = '#fff0b0'; labelContext.strokeStyle = '#263e50'; labelContext.lineWidth = 8;
+      labelContext.strokeText('海心沙亚运公园 · OSM place=islet', 512, 64);
+      labelContext.fillText('海心沙亚运公园 · OSM place=islet', 512, 64);
+      const label = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(labelCanvas), depthTest: false}));
+      const labelPosition = projectCoordinate(113.3203, 23.1141);
+      label.position.set(labelPosition[0], 25, labelPosition[1]); label.scale.set(300, 38, 1);
+      label.name = 'OSM place=islet label · mapped park geometry, not surveyed shoreline';
+      scene.add(label);
+    }
+    scene.add(mesh);
   } else if (feature.properties.category === 'water' && feature.geometry.type === 'LineString' && coords.length >= 2) {
     const lineGeo = new THREE.BufferGeometry().setFromPoints(coords.map(([x,z]: number[]) => new THREE.Vector3(x, .15, z)));
     scene.add(new THREE.Line(lineGeo, waterwayMaterial));

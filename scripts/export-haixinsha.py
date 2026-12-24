@@ -98,5 +98,16 @@ features.extend(relation_features)
 data = {"type": "FeatureCollection", "bounds": BOUNDS, "origin": [113.3265, 23.112],
     "snapshot": {"acquiredAt": ACQUIRED, "query": "way/relation intersecting bbox(23.102,113.315,23.122,113.338), then recursive member nodes", "source": "https://overpass-api.de/api/interpreter", "raw": "data/haixinsha-overpass.osm", "license": "ODbL 1.0", "attribution": "© OpenStreetMap contributors"},
     "counts": counts, "features": features}
+geometry_bounds = [float("inf"), float("inf"), float("-inf"), float("-inf")]
+def visit_coordinates(value):
+    if isinstance(value, (list, tuple)) and len(value) >= 2 and all(isinstance(v, (int, float)) for v in value[:2]):
+        geometry_bounds[0] = min(geometry_bounds[0], value[0])
+        geometry_bounds[1] = min(geometry_bounds[1], value[1])
+        geometry_bounds[2] = max(geometry_bounds[2], value[0])
+        geometry_bounds[3] = max(geometry_bounds[3], value[1])
+    elif isinstance(value, (list, tuple)):
+        for child in value: visit_coordinates(child)
+for feature in features: visit_coordinates(feature["geometry"]["coordinates"])
+data["geometryBounds"] = geometry_bounds
 (ROOT / "data/haixinsha.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print(json.dumps({"counts": counts, "features": len(features)}, ensure_ascii=False))
